@@ -1,0 +1,14 @@
+# Shorts robot
+
+Finds YouTube Shorts for a small personal app and checks them ahead of time: words first, then the cover and
+three stills from YouTube, all on GitHub's own computers. It keeps what YouTube shows everyone:
+ids, titles, channel names, lengths and view counts. No video
+or picture is saved, and details are refreshed or dropped within 30 days, as YouTube asks.
+
+- `robot.mjs`: the robot (built from the app's code; don't edit here).
+- `.github/workflows/find.yml`: when it runs. It needs one secret, `YT_KEY` (a free YouTube Data API key).
+- Branch `data`: what it has found. Always a single commit, so the project never grows.
+- `save.mjs`: a last look before saving, so a broken list never replaces a good one.
+- `models`: the picture checkers. People: COCO-SSD (TensorFlow.js, Apache 2.0). Faces: face-api (MIT).
+
+Nothing about anyone who uses the app is here: no likes, history or keys.
