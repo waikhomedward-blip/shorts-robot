@@ -8,8 +8,12 @@ const old = read(before).approved.length;
 const index = read(`${dir}/list/index.json`);
 if (state.approved.length < old * 0.8) stop(`the list went from ${old} to ${state.approved.length}`);
 if (index.total !== state.approved.length) stop('the list and what the robot remembers differ');
-const inFiles = readdirSync(`${dir}/list`).filter((f) => f !== 'index.json').reduce((n, f) => n + read(`${dir}/list/${f}`).shorts.length, 0);
-if (inFiles !== index.total) stop(`${inFiles} in the files, ${index.total} expected`);
+for (const kinds of [/^(people|others)-/, /^channels-/]) {
+  const names = readdirSync(`${dir}/list`).filter((f) => kinds.test(f));
+  if (!names.length && !index.channels) continue;
+  const inFiles = names.reduce((n, f) => n + read(`${dir}/list/${f}`).shorts.length, 0);
+  if (inFiles !== index.total) stop(`${inFiles} in the files, ${index.total} expected`);
+}
 for (const k of ['liked', 'saved', 'history', 'disliked', 'following', 'seen']) if (state[k]?.length) stop(`"${k}" should be empty here`);
 if (Object.keys(state.likes ?? {}).length || Object.keys(state.taste ?? {}).length) stop('nobody’s taste belongs here');
 if ([...state.approved, ...(state.held ?? [])].some((s) => s.description)) stop('descriptions aren’t kept');

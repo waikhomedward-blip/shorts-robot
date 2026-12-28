@@ -36,6 +36,7 @@ jobs:
       - name: Find and check Shorts
         env:
           YT_KEY: ${{ secrets.YT_KEY }}
+          MY_CHANNELS: ${{ secrets.MY_CHANNELS }}
           CHECKERS: '4'
           SEARCHES: ${{ inputs.searches || '14' }}
           MINUTES: ${{ inputs.minutes || '60' }}

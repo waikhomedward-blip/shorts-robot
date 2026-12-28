@@ -2121,6 +2121,37 @@ function seconds(iso) {
   const [, d, h, mi, s] = m.map((x) => Number(x || 0));
   return d * 86400 + h * 3600 + mi * 60 + s;
 }
+function readChannelLink(text) {
+  const t = text.trim();
+  if (/^UC[\w-]{22}$/.test(t)) return { id: t };
+  if (/^@[^\s/?#]{2,}$/.test(t)) return { handle: t };
+  const m = /(?:^|\s)(?:https?:\/\/)?(?:(?:www|m|music)\.)?(youtube\.com|youtu\.be)\/([^\s]+)/i.exec(t);
+  if (!m) return null;
+  let url;
+  let path3;
+  try {
+    url = new URL(`https://${m[1]}/${m[2]}`);
+    path3 = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return null;
+  }
+  const video = m[1].toLowerCase() === "youtu.be" ? path3[0] : path3[0] === "watch" ? url.searchParams.get("v") : ["shorts", "live", "embed"].includes(path3[0]) ? path3[1] : null;
+  if (video) return /^[\w-]{11}$/.test(video) ? { video } : null;
+  if (path3[0] === "channel") return /^UC[\w-]{22}$/.test(path3[1] ?? "") ? { id: path3[1] } : null;
+  if (path3[0]?.startsWith("@") && path3[0].length > 2) return { handle: path3[0] };
+  if (path3[0] === "c" && path3[1]) return { handle: `@${path3[1]}` };
+  if (path3[0] === "user" && path3[1]) return { user: path3[1] };
+  return null;
+}
+async function findChannel(link, key2) {
+  if ("video" in link) {
+    const v = (await yt("videos", { part: "snippet", id: link.video }, key2)).items?.[0]?.snippet;
+    return v ? { id: v.channelId, title: v.channelTitle } : null;
+  }
+  const by = "id" in link ? { id: link.id } : "handle" in link ? { forHandle: link.handle } : { forUsername: link.user };
+  const c = (await yt("channels", { part: "snippet", ...by }, key2)).items?.[0];
+  return c ? { id: c.id, title: c.snippet.title } : null;
+}
 function loadImage(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -2195,7 +2226,7 @@ async function findMore(start, key2, checker2, opts) {
   for (const x of lib2.approved) perChannel.set(x.channelId, (perChannel.get(x.channelId) ?? 0) + 1);
   const full = (id) => {
     if (!opts.balance) return false;
-    if (opts.lookedAt && !opts.lookedAt(id) && (waiting.get(id) ?? 0) >= 5 && !showsMen.has(id)) return true;
+    if (opts.lookedAt && !opts.first?.has(id) && !opts.lookedAt(id) && (waiting.get(id) ?? 0) >= 5 && !showsMen.has(id)) return true;
     return (perChannel.get(id) ?? 0) >= Math.max(40, lib2.approved.length * 0.03);
   };
   const people2 = () => {
@@ -2249,6 +2280,7 @@ async function findMore(start, key2, checker2, opts) {
       all.push(...res.items.map((i) => i.contentDetails.videoId));
     }
     const ids = all.filter((id) => !known.has(id));
+    if (opts.first?.has(channelId) && ids.length > take) lib2 = { ...lib2, channels: { ...lib2.channels, [channelId]: { ...lib2.channels[channelId], fetchedAt: void 0 } } };
     for (let i = ids.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -2265,8 +2297,10 @@ async function findMore(start, key2, checker2, opts) {
     const oneDay = now().getTime() - 24 * 36e5;
     const faces = people2();
     const trusted = Object.entries(lib2.channels).filter(
-      ([id, c]) => (lib2.following.includes(id) || c.ok >= (opts.trustAfter ?? 2) && passesEnough(c) && (c.skip ?? 0) <= (c.done ?? 0) + 2 || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id) && (!c.fetchedAt || Date.parse(c.fetchedAt) < (faces.often(id) ? oneDay : threeDays))
+      ([id, c]) => (lib2.following.includes(id) || c.ok >= (opts.trustAfter ?? 2) && passesEnough(c) && (c.skip ?? 0) <= (c.done ?? 0) + 2 || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id) && (!c.fetchedAt || Date.parse(c.fetchedAt) < (faces.often(id) || opts.first?.has(id) ? oneDay : threeDays))
     );
+    const asked = trusted.find(([id]) => opts.first?.has(id));
+    if (asked && unitsLeft(lib2, now()) >= 6) return channelBatch(asked[0], Math.min(50, opts.perChannel ?? 50));
     const canSearch = searches < maxSearches && searchesLeft(lib2, now()) > 0 && unitsLeft(lib2, now()) >= 2;
     const useTrusted = trusted.length > 0 && (!canSearch || Math.random() < (faces.short ? 0.7 : opts.trustedShare ?? 0.35));
     if (useTrusted && unitsLeft(lib2, now()) >= 2) {
@@ -2350,12 +2384,16 @@ ${s.channelTitle}`)) return "words";
       return null;
     };
     for (const [at, v] of queue.entries()) {
-      if (opts.signal?.aborted || approvedNow >= opts.want) break;
+      if (opts.signal?.aborted || approvedNow >= opts.want) {
+        const c = batch.trusted;
+        if (c && opts.first?.has(c)) lib2 = { ...lib2, channels: { ...lib2.channels, [c]: { ...lib2.channels[c], fetchedAt: void 0 } } };
+        break;
+      }
       if (!batch.trusted && failsInARow >= (lib2.likes?.[batch.cat] ? 50 : GIVE_UP_AFTER) && passedHere === 0) {
         failedCats.push(batch.cat);
         break;
       }
-      if (opts.people && batch.trusted && failsInARow >= 15 && passedHere === 0) break;
+      if (opts.people && batch.trusted && !opts.first?.has(batch.trusted) && failsInARow >= 15 && passedHere === 0) break;
       const s = v.snippet;
       known.add(v.id);
       const ch = lib2.channels[s.channelId] ?? { ok: 0, no: 0 };
@@ -2841,6 +2879,9 @@ var TASTE = {
   hollowPull: 0.3,
   jitter: 0.15,
   people: 0.6,
+  mine: 0.5,
+  mineGap: 2,
+  newChannelLift: 0.1,
   channelGap: 9,
   kindGap: 2,
   pages: 6,
@@ -3167,6 +3208,28 @@ function split(shorts, updated = (/* @__PURE__ */ new Date()).toISOString(), loo
     files
   };
 }
+var channelFile = (files, id) => `channels-${files}-${fileOf(id, files)}.json`;
+function splitByChannel(shorts, channels, held = []) {
+  const n = filesFor(shorts.length * 6);
+  const files = /* @__PURE__ */ new Map();
+  for (let i = 0; i < n; i++) files.set(`channels-${n}-${i}.json`, { tally: {}, shorts: [] });
+  const count = (list2) => {
+    const m = /* @__PURE__ */ new Map();
+    for (const s of list2) m.set(s.channelId, (m.get(s.channelId) ?? 0) + 1);
+    return m;
+  };
+  const passed = count(shorts);
+  const waiting = count(held);
+  for (const id of /* @__PURE__ */ new Set([...Object.keys(channels), ...passed.keys(), ...waiting.keys()])) {
+    const c = channels[id] ?? { ok: 0, no: 0 };
+    const p = passed.get(id) ?? 0;
+    const w = waiting.get(id) ?? 0;
+    const all = c.no + Math.max(c.ok, p) + w;
+    if (all) files.get(channelFile(n, id)).tally[id] = [all, p, w];
+  }
+  for (const s of shorts) files.get(channelFile(n, s.channelId)).shorts.push(s);
+  return { channels: n, files };
+}
 
 import path2 from "node:path";
 import { readFileSync as readFileSync2, writeFileSync as writeFileSync2, existsSync as existsSync2, mkdirSync, readdirSync, unlinkSync } from "node:fs";
@@ -3377,6 +3440,21 @@ for (const [cat, list2] of Object.entries(STARTERS))
     starters.add(id);
     lib.channels[id] = { ...lib.channels[id] ?? { ok: 0, no: 0 }, title, cat };
   }
+var first = /* @__PURE__ */ new Set();
+for (const line of (process.env.MY_CHANNELS ?? "").split(/[\n,]+/)) {
+  const link = readChannelLink(line);
+  if (!link) continue;
+  try {
+    const known = "id" in link && lib.channels[link.id] ? { id: link.id, title: lib.channels[link.id].title ?? "" } : null;
+    if (!known) lib = spend(lib, 1);
+    const c = known ?? await findChannel(link, key);
+    if (!c) continue;
+    first.add(c.id);
+    starters.add(c.id);
+    lib.channels[c.id] = { ...lib.channels[c.id] ?? { ok: 0, no: 0 }, title: c.title };
+  } catch {
+  }
+}
 var save = () => {
   const bare = (list2 = []) => list2.map((s) => ({ ...s, description: "" }));
   writeFileSync2(statePath, JSON.stringify({ ...lib, likes: {}, approved: bare(lib.approved), held: bare(lib.held) }));
@@ -3398,8 +3476,10 @@ var save = () => {
   const { index, files } = split(shorts, void 0, looked);
   mkdirSync(dir, { recursive: true });
   for (const [name, part] of files) writeFileSync2(path2.join(dir, name), JSON.stringify({ shorts: part }));
-  writeFileSync2(path2.join(dir, "index.json"), JSON.stringify(index));
-  for (const old2 of readdirSync(dir)) if (old2 !== "index.json" && !files.has(old2)) unlinkSync(path2.join(dir, old2));
+  const own = splitByChannel(shorts, lib.channels, lib.held);
+  for (const [name, part] of own.files) writeFileSync2(path2.join(dir, name), JSON.stringify(part));
+  writeFileSync2(path2.join(dir, "index.json"), JSON.stringify({ ...index, channels: own.channels }));
+  for (const old2 of readdirSync(dir)) if (old2 !== "index.json" && !files.has(old2) && !own.files.has(old2)) unlinkSync(path2.join(dir, old2));
   writeFileSync2(libraryPath, JSON.stringify({ v: 1, updated: index.updated, shorts: shorts.slice(-3e3) }));
 };
 var checker = await checkers(Number(process.env.CHECKERS ?? 2), modelsDir);
@@ -3434,6 +3514,7 @@ while (Date.now() < stopAt && canFind(lib)) {
       people: TASTE.people,
       lookedAt: looked && ((id) => looked.has(id)),
       starters,
+      first,
       trustAfter: 1,
       maxSearches: 4,
       onProgress: (p) => checked = Math.max(checked, p.checked)
