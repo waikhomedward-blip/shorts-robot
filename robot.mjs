@@ -2463,7 +2463,7 @@ ${s.channelTitle}`)) return "words";
         published: s.publishedAt,
         men: info2.men
       };
-      if (wait || opts.lookedAt && !info2.men && !opts.lookedAt(s.channelId)) {
+      if (wait || lib2.byEye?.includes(s.channelId) || opts.lookedAt && !info2.men && !opts.lookedAt(s.channelId)) {
         lib2 = { ...lib2, rejected: [...lib2.rejected, v.id].slice(-MAX_REJECTED), held: MAX_HELD ? [...lib2.held ?? [], short].slice(-MAX_HELD) : void 0 };
         if (info2.men) perChannel.set(s.channelId, (perChannel.get(s.channelId) ?? 0) + 1);
         else waiting.set(s.channelId, (waiting.get(s.channelId) ?? 0) + 1);

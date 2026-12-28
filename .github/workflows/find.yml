@@ -1,7 +1,8 @@
 name: Find Shorts
 on:
   schedule:
-    - cron: '41 */4 * * *' # every four hours
+    # GitHub often skips or delays these, so it tries twice an hour; "due" below keeps it to about every four hours.
+    - cron: '11,41 * * * *'
   workflow_dispatch:
     inputs:
       minutes:
@@ -12,11 +13,28 @@ on:
         default: '14'
 permissions:
   contents: write
-concurrency:
-  group: find
-  cancel-in-progress: false
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.last.outputs.go }}
+    steps:
+      - id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          last=$(date -d "$(gh api "repos/$GITHUB_REPOSITORY/commits/data" --jq .commit.committer.date)" +%s)
+          mins=$(( ($(date +%s) - last) / 60 ))
+          echo "The list was last saved $mins minutes ago."
+          if [ "$mins" -ge 210 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
   find:
+    needs: due
+    if: needs.due.outputs.go == 'yes'
+    concurrency:
+      group: find
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
