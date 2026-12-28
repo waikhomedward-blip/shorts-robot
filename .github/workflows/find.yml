@@ -1,8 +1,7 @@
 name: Find Shorts
 on:
-  # Started by hand until it has proved itself. Then every four hours:
-  # schedule:
-  #   - cron: '41 */4 * * *'
+  schedule:
+    - cron: '41 */4 * * *' # every four hours
   workflow_dispatch:
     inputs:
       minutes:
