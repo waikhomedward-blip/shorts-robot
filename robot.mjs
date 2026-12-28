@@ -2222,6 +2222,7 @@ async function findMore(start, key2, checker2, opts) {
   const perChannel = /* @__PURE__ */ new Map();
   const waiting = /* @__PURE__ */ new Map();
   for (const x of lib2.held ?? []) if (!x.men) waiting.set(x.channelId, (waiting.get(x.channelId) ?? 0) + 1);
+  const tired2 = opts.tired ?? /* @__PURE__ */ new Set();
   const showsMen = new Set(lib2.approved.filter((x) => x.men).map((x) => x.channelId));
   for (const x of lib2.approved) perChannel.set(x.channelId, (perChannel.get(x.channelId) ?? 0) + 1);
   const full = (id) => {
@@ -2269,7 +2270,7 @@ async function findMore(start, key2, checker2, opts) {
       throw e;
     });
     const all = res.items.map((i) => i.contentDetails.videoId);
-    const pages = (opts.channelPages ?? 1) * (people2().often(channelId) ? 3 : 1);
+    const pages = Math.min(20, (opts.channelPages ?? 1) * (people2().often(channelId) || c.more ? 3 : 1) * (c.more && c.ok + c.no > 400 ? 2 : 1));
     for (let page = 1; page < pages && res.nextPageToken && unitsLeft(lib2, now()) >= 2; page++) {
       lib2 = spend(lib2, 1, now());
       res = await yt(
@@ -2280,6 +2281,8 @@ async function findMore(start, key2, checker2, opts) {
       all.push(...res.items.map((i) => i.contentDetails.videoId));
     }
     const ids = all.filter((id) => !known.has(id));
+    if (opts.channelPages)
+      lib2 = { ...lib2, channels: { ...lib2.channels, [channelId]: { ...lib2.channels[channelId], more: ids.length > take || !!res.nextPageToken || void 0 } } };
     if (opts.first?.has(channelId) && ids.length > take) lib2 = { ...lib2, channels: { ...lib2.channels, [channelId]: { ...lib2.channels[channelId], fetchedAt: void 0 } } };
     for (let i = ids.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -2297,12 +2300,15 @@ async function findMore(start, key2, checker2, opts) {
     const oneDay = now().getTime() - 24 * 36e5;
     const faces = people2();
     const weekly = (c) => !!opts.lookedAt && c.ok >= 5 && !!c.fetchedAt && Date.parse(c.fetchedAt) < now().getTime() - 7 * 24 * 36e5;
-    const trusted = Object.entries(lib2.channels).filter(
+    const due = Object.entries(lib2.channels).filter(
       ([id, c]) => (weekly(c) || lib2.following.includes(id) || c.ok >= (opts.trustAfter ?? 2) && passesEnough(c) && (c.skip ?? 0) <= (c.done ?? 0) + 2 || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id) && (!c.fetchedAt || Date.parse(c.fetchedAt) < (faces.often(id) || opts.first?.has(id) ? oneDay : threeDays))
     );
-    const asked = trusted.find(([id]) => opts.first?.has(id));
+    const asked = due.find(([id]) => opts.first?.has(id));
     if (asked && unitsLeft(lib2, now()) >= 6) return channelBatch(asked[0], Math.min(50, opts.perChannel ?? 50));
     const canSearch = searches < maxSearches && searchesLeft(lib2, now()) > 0 && unitsLeft(lib2, now()) >= 2;
+    const trusted = due.length || canSearch || !opts.channelPages ? due : Object.entries(lib2.channels).filter(
+      ([id, c]) => c.more && !tired2.has(id) && c.ok >= 1 && (passesEnough(c) || c.ok >= 5) && !lib2.blockedChannels.includes(id) && !full(id)
+    );
     const useTrusted = trusted.length > 0 && (!canSearch || Math.random() < (faces.short ? 0.7 : opts.trustedShare ?? 0.35));
     if (useTrusted && unitsLeft(lib2, now()) >= 2) {
       const needs = /* @__PURE__ */ new Map();
@@ -2357,7 +2363,10 @@ async function findMore(start, key2, checker2, opts) {
       throw e;
     }
     if (!batch) break;
-    if (!batch.ids.length) continue;
+    if (!batch.ids.length) {
+      if (batch.trusted) tired2.add(batch.trusted);
+      continue;
+    }
     if (unitsLeft(lib2, now()) < 1) break;
     lib2 = spend(lib2, 1, now());
     const info = await yt("videos", { part: "snippet,contentDetails,status,statistics", id: batch.ids.slice(0, 50).join(",") }, key2);
@@ -2394,7 +2403,10 @@ ${s.channelTitle}`)) return "words";
         failedCats.push(batch.cat);
         break;
       }
-      if (opts.people && batch.trusted && !opts.first?.has(batch.trusted) && failsInARow >= 15 && passedHere === 0) break;
+      if (opts.people && batch.trusted && !opts.first?.has(batch.trusted) && failsInARow >= 15 && passedHere === 0) {
+        tired2.add(batch.trusted);
+        break;
+      }
       const s = v.snippet;
       known.add(v.id);
       const ch = lib2.channels[s.channelId] ?? { ok: 0, no: 0 };
@@ -3501,6 +3513,7 @@ var before = lib.approved.length;
 var started = Date.now();
 var checked = 0;
 var idle = 0;
+var tired = /* @__PURE__ */ new Set();
 while (Date.now() < stopAt && canFind(lib)) {
   const was = `${lib.approved.length} ${lib.quota.units} ${lib.quota.searches}`;
   const ctl = new AbortController();
@@ -3518,6 +3531,7 @@ while (Date.now() < stopAt && canFind(lib)) {
       lookedAt: looked && ((id) => looked.has(id)),
       starters,
       first,
+      tired,
       trustAfter: 1,
       maxSearches: 4,
       onProgress: (p) => checked = Math.max(checked, p.checked)
