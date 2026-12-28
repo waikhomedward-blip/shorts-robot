@@ -2296,8 +2296,9 @@ async function findMore(start, key2, checker2, opts) {
     const threeDays = now().getTime() - 3 * 24 * 36e5;
     const oneDay = now().getTime() - 24 * 36e5;
     const faces = people2();
+    const weekly = (c) => !!opts.lookedAt && c.ok >= 5 && !!c.fetchedAt && Date.parse(c.fetchedAt) < now().getTime() - 7 * 24 * 36e5;
     const trusted = Object.entries(lib2.channels).filter(
-      ([id, c]) => (lib2.following.includes(id) || c.ok >= (opts.trustAfter ?? 2) && passesEnough(c) && (c.skip ?? 0) <= (c.done ?? 0) + 2 || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id) && (!c.fetchedAt || Date.parse(c.fetchedAt) < (faces.often(id) || opts.first?.has(id) ? oneDay : threeDays))
+      ([id, c]) => (weekly(c) || lib2.following.includes(id) || c.ok >= (opts.trustAfter ?? 2) && passesEnough(c) && (c.skip ?? 0) <= (c.done ?? 0) + 2 || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id) && (!c.fetchedAt || Date.parse(c.fetchedAt) < (faces.often(id) || opts.first?.has(id) ? oneDay : threeDays))
     );
     const asked = trusted.find(([id]) => opts.first?.has(id));
     if (asked && unitsLeft(lib2, now()) >= 6) return channelBatch(asked[0], Math.min(50, opts.perChannel ?? 50));
@@ -2595,13 +2596,15 @@ async function checkList(from, to, models, minutes2, count, each) {
   );
   const stopAt2 = Date.now() + minutes2 * 6e4;
   const checker2 = await checkers(count, models);
+  const good = (v) => v === "ok" || v === "maybe";
+  const all = !!process.env.ALL;
   const by = /* @__PURE__ */ new Map();
   for (const s of shorts) by.set(s.channelId, [...by.get(s.channelId) ?? [], s]);
   const tally = /* @__PURE__ */ new Map();
   for (const l of existsSync(to) ? readFileSync(to, "utf8").trim().split("\n").filter(Boolean) : []) {
     const r = JSON.parse(l);
     const t = tally.get(r.ch) ?? { ok: 0, men: 0, n: 0 };
-    tally.set(r.ch, { ok: t.ok + Number(r.v === "ok"), men: t.men + Number(r.men > 0 && r.v === "ok"), n: t.n + 1 });
+    tally.set(r.ch, { ok: t.ok + Number(r.v === "ok"), men: t.men + Number(r.men > 0 && good(r.v)), n: t.n + 1 });
   }
   const queue = [];
   for (let i = 0; i < each; i++) for (const l of by.values()) if (l[i]) queue.push(l[i]);
@@ -2611,16 +2614,16 @@ async function checkList(from, to, models, minutes2, count, each) {
       while (at < queue.length && Date.now() < stopAt2) {
         const s = queue[at++];
         const t = tally.get(s.channelId) ?? { ok: 0, men: 0, n: 0 };
-        if (done.has(s.id) || t.n >= 20 && t.men === 0 || t.n >= 60 && t.men / t.n < 0.03) continue;
+        if (done.has(s.id) || !all && (t.n >= 20 && t.men === 0 || t.n >= 60 && t.men / t.n < 0.03)) continue;
         const r = await checker2.byId(s.id);
         const u = tally.get(s.channelId) ?? { ok: 0, men: 0, n: 0 };
-        tally.set(s.channelId, { ok: u.ok + Number(r.verdict === "ok"), men: u.men + Number(r.verdict === "ok" && r.men > 0), n: u.n + 1 });
+        tally.set(s.channelId, { ok: u.ok + Number(r.verdict === "ok"), men: u.men + Number(good(r.verdict) && r.men > 0), n: u.n + 1 });
         appendFileSync(to, JSON.stringify({ id: s.id, ch: s.channelId, v: r.verdict, men: r.men }) + "\n");
       }
     })
   );
   const sum = [...tally.values()].reduce((a, t) => [a[0] + t.n, a[1] + t.ok, a[2] + t.men], [0, 0, 0]);
-  console.log(`checked ${sum[0]}, passed ${sum[1]}, with men ${sum[2]}, ${at >= queue.length ? "finished" : "more to do"}`);
+  console.log(`checked ${sum[0]}, passed ${sum[1]}, with men (maybes too) ${sum[2]}, ${at >= queue.length ? "finished" : "more to do"}`);
 }
 
 var STARTERS = {
