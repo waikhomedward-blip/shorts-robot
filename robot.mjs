@@ -1888,8 +1888,9 @@ var WOMEN_WORDS_OTHER = /\b(vtuber|vtubers|mujer|mujeres|chica|chicas|niña|niñ
 var WOMEN_SIGNS = /(女|她|妹|姐|娘|嫁|妻|少女|ガール|ギャル|ずんだもん|여자|소녀|언니|누나|아내|여친|लड़की|महिला|औरत|बहन|فتاة|امرأة|بنت|نساء|девушк|женщин|девочк)/u;
 var LEFT_OUT = /south\s?park/i;
 var DRAWN_GIRLS = /* @__PURE__ */ new Set(["UCInT34AJQaNyQ1V1PTEpv7w", "UCLqCmbd6bgcLaBVz3aA-68A", "UCLU5i4WFiFGj3Q7GRAxSxLA", "UCvmmTtQCfB0aphHYItxR0gQ"]);
+var LEFT_OUT_CHANNELS = /* @__PURE__ */ new Set(["UCxE5vf1sXfaah0p20RO2jjw"]);
 var leftOut = (s) => LEFT_OUT.test(`${s.title}
-${s.channelTitle}`) || !!s.channelId && DRAWN_GIRLS.has(s.channelId);
+${s.channelTitle}`) || !!s.channelId && (DRAWN_GIRLS.has(s.channelId) || LEFT_OUT_CHANNELS.has(s.channelId));
 function mentionsWomen(text) {
   return WOMEN_WORDS.test(text) || WOMEN_WORDS_OTHER.test(text) || WOMEN_SIGNS.test(text) || WOMEN_EMOJI.test(text);
 }
