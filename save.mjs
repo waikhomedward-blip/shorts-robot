@@ -1,5 +1,5 @@
 // Last look before saving: a broken or half-empty list never replaces a good one.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const [before, dir] = process.argv.slice(2);
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const stop = (why) => (console.error(`Not saved: ${why}`), process.exit(1));
@@ -18,4 +18,8 @@ for (const k of ['liked', 'saved', 'history', 'disliked', 'following', 'seen']) 
 if (Object.keys(state.likes ?? {}).length || Object.keys(state.taste ?? {}).length) stop('nobody’s taste belongs here');
 if ([...state.approved, ...(state.held ?? [])].some((s) => s.description)) stop('descriptions aren’t kept');
 if (/AIza[\w-]{30}/.test(readFileSync(`${dir}/state.json`, 'utf8'))) stop('that looks like a key');
+if (existsSync(`${dir}/long.json`)) {
+  const { videos } = read(`${dir}/long.json`);
+  if (!Array.isArray(videos) || videos.some((v) => !v.id || !v.channelId || v.description || !(v.secs > 180))) stop('something’s wrong with the long videos');
+}
 console.log(`Fine to save: ${index.total} (was ${old}).`);

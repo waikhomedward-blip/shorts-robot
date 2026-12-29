@@ -2103,10 +2103,15 @@ var YouTubeError = class extends Error {
     this.reason = reason;
   }
 };
-async function yt(path3, params, key2) {
+async function yt(path4, params, key2, waits = [1e3, 5e3]) {
   const q = new URLSearchParams(params);
   if (key2) q.set("key", key2);
-  const res = await fetch(`${API}/${path3}?${q}`);
+  let res = await fetch(`${API}/${path4}?${q}`);
+  for (const ms of waits) {
+    if (res.status < 500) break;
+    await new Promise((r) => setTimeout(r, ms));
+    res = await fetch(`${API}/${path4}?${q}`);
+  }
   if (res.ok) return res.json();
   const body = await res.json().catch(() => ({}));
   const reason = body?.error?.errors?.[0]?.reason ?? body?.error?.status ?? "";
@@ -2129,19 +2134,19 @@ function readChannelLink(text) {
   const m = /(?:^|\s)(?:https?:\/\/)?(?:(?:www|m|music)\.)?(youtube\.com|youtu\.be)\/([^\s]+)/i.exec(t);
   if (!m) return null;
   let url;
-  let path3;
+  let path4;
   try {
     url = new URL(`https://${m[1]}/${m[2]}`);
-    path3 = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    path4 = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
   } catch {
     return null;
   }
-  const video = m[1].toLowerCase() === "youtu.be" ? path3[0] : path3[0] === "watch" ? url.searchParams.get("v") : ["shorts", "live", "embed"].includes(path3[0]) ? path3[1] : null;
+  const video = m[1].toLowerCase() === "youtu.be" ? path4[0] : path4[0] === "watch" ? url.searchParams.get("v") : ["shorts", "live", "embed"].includes(path4[0]) ? path4[1] : null;
   if (video) return /^[\w-]{11}$/.test(video) ? { video } : null;
-  if (path3[0] === "channel") return /^UC[\w-]{22}$/.test(path3[1] ?? "") ? { id: path3[1] } : null;
-  if (path3[0]?.startsWith("@") && path3[0].length > 2) return { handle: path3[0] };
-  if (path3[0] === "c" && path3[1]) return { handle: `@${path3[1]}` };
-  if (path3[0] === "user" && path3[1]) return { user: path3[1] };
+  if (path4[0] === "channel") return /^UC[\w-]{22}$/.test(path4[1] ?? "") ? { id: path4[1] } : null;
+  if (path4[0]?.startsWith("@") && path4[0].length > 2) return { handle: path4[0] };
+  if (path4[0] === "c" && path4[1]) return { handle: `@${path4[1]}` };
+  if (path4[0] === "user" && path4[1]) return { user: path4[1] };
   return null;
 }
 async function findChannel(link, key2) {
@@ -2169,16 +2174,18 @@ var STILLS = [
   ["oar2", "hq2"],
   ["oar3", "hq3"]
 ];
+var WIDE_STILLS = ["maxresdefault", "maxres1", "maxres2", "maxres3"].map((n) => [n, n]);
+var LONG = { min: MAX_SECONDS + 1, max: 75 * 60 };
 async function loadStill(url) {
   const img = await loadImage(url);
   if ((img.naturalWidth || img.width) <= 160) throw new Error("missing still");
   return img;
 }
-async function checkPictures(id, checker2, info) {
+async function checkPictures(id, checker2, info, stills = STILLS) {
   const noteMen = () => info && (info.men = Math.max(info.men, checker2.lastMen ?? 0));
   let maybe = false;
-  checker2.prefetch?.(STILLS.map(([big]) => `${THUMBS}/${id}/${big}.jpg`));
-  for (const [big, small] of STILLS) {
+  checker2.prefetch?.(stills.map(([big]) => `${THUMBS}/${id}/${big}.jpg`));
+  for (const [big, small] of stills) {
     if (checker2.verdictUrl) {
       let v2 = null;
       for (const name of [big, small]) {
@@ -2504,12 +2511,12 @@ async function probe(names, modelsDir2, minutes2, each, key2) {
           key2
         );
         const v = await yt("videos", { part: "snippet,contentDetails,status", id: l.items.map((i) => i.contentDetails.videoId).join(",") }, key2);
-        const fits = v.items.filter((x) => x.status.embeddable && seconds(x.contentDetails.duration) <= MAX_SECONDS);
-        const clean = fits.filter((x) => !mentionsWomen(`${x.snippet.title}
+        const fits2 = v.items.filter((x) => x.status.embeddable && seconds(x.contentDetails.duration) <= MAX_SECONDS);
+        const clean = fits2.filter((x) => !mentionsWomen(`${x.snippet.title}
 ${x.snippet.description}
 ${(x.snippet.tags ?? []).join(" ")}
 ${x.snippet.channelTitle}`));
-        return { name, id, title: v.items[0]?.snippet.channelTitle ?? "", videos: clean.sort(() => Math.random() - 0.5), words: fits.length - clean.length };
+        return { name, id, title: v.items[0]?.snippet.channelTitle ?? "", videos: clean.sort(() => Math.random() - 0.5), words: fits2.length - clean.length };
       } catch (e) {
         return { name, id: "", title: e.message.slice(0, 60), videos: [], words: 0 };
       }
@@ -2544,7 +2551,7 @@ ${x.snippet.channelTitle}`));
 }
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-async function list(names, out, pages, key2) {
+async function list(names, out, pages, key2, long = !!process.env.LONG) {
   const all = [];
   const ids = {};
   const n = (x) => x ? Number(x) : void 0;
@@ -2563,7 +2570,7 @@ async function list(names, out, pages, key2) {
       for (let p = 0; p < pages; p++) {
         const l = await yt(
           "playlistItems",
-          { part: "contentDetails", playlistId: "UUSH" + id.slice(2), maxResults: "50", ...token ? { pageToken: token } : {} },
+          { part: "contentDetails", playlistId: (long ? "UULF" : "UUSH") + id.slice(2), maxResults: "50", ...token ? { pageToken: token } : {} },
           key2
         );
         const v = await yt("videos", { part: "snippet,contentDetails,status,statistics", id: l.items.map((i) => i.contentDetails.videoId).join(",") }, key2);
@@ -2571,7 +2578,8 @@ async function list(names, out, pages, key2) {
           const s = x.snippet;
           const secs = seconds(x.contentDetails.duration);
           had++;
-          if (!x.status.embeddable || x.status.privacyStatus !== "public" || s.liveBroadcastContent === "live" || secs > MAX_SECONDS || secs < 3 || leftOut(s)) continue;
+          if (!x.status.embeddable || x.status.privacyStatus !== "public" || s.liveBroadcastContent === "live" || secs > (long ? LONG.max : MAX_SECONDS) || secs < (long ? LONG.min : 3) || leftOut(s))
+            continue;
           if (mentionsWomen(`${s.title}
 ${s.description}
 ${(s.tags ?? []).join(" ")}
@@ -2628,7 +2636,7 @@ async function checkList(from, to, models, minutes2, count, each) {
         const s = queue[at++];
         const t = tally.get(s.channelId) ?? { ok: 0, men: 0, n: 0 };
         if (done.has(s.id) || !all && (t.n >= 20 && t.men === 0 || t.n >= 60 && t.men / t.n < 0.03)) continue;
-        const r = await checker2.byId(s.id);
+        const r = await checker2.byId(process.env.LONG ? `wide:${s.id}` : s.id);
         const u = tally.get(s.channelId) ?? { ok: 0, men: 0, n: 0 };
         tally.set(s.channelId, { ok: u.ok + Number(r.verdict === "ok"), men: u.men + Number(good(r.verdict) && r.men > 0), n: u.n + 1 });
         appendFileSync(to, JSON.stringify({ id: s.id, ch: s.channelId, v: r.verdict, men: r.men }) + "\n");
@@ -2970,6 +2978,194 @@ ${v.snippet.channelTitle}`;
   };
 }
 
+import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import path from "node:path";
+
+var LONG_CHANNELS = {
+  UCG8AxMVa6eutIGxrdnDxWpQ: { title: "CG Geek", cat: "3d art" },
+  UC64Z_7asrekIkc5h2v5tnHw: { title: "Greyscalegorilla", cat: "3d art" },
+  UCfzlCWGWYyIQ0aLC5w48gBQ: { title: "sentdex", cat: "ai" },
+  UCwSozl89jl2zUDzQ4jGJD3g: { title: "Skill Leap AI", cat: "ai" },
+  UCEcQu_9GNDiGU_vqjVZXj3Q: { title: "Arabic 101", cat: "arabic" },
+  UCfCNU6LWB66VR48V58d2KOg: { title: "Green Dot Aviation", cat: "aviation" },
+  UCwpHKudUkP5tNgmMdexB3ow: { title: "Mentour Pilot", cat: "aviation" },
+  "UCKS-DNHu6BYk9fxH-jCdV_g": { title: "Mini Air Crash Investigation", cat: "aviation" },
+  UCuedf_fJVrOppky5gl3U6QQ: { title: "VASAviation", cat: "aviation" },
+  UCLXQalldcm6gMYMQfLMliww: { title: "James Shack", cat: "business" },
+  "UC39PLqUmy-AKK5HGYYfwFYw": { title: "MeaningfulMoney", cat: "business" },
+  UClsFdM0HzTdF1JYoraQ0aUw: { title: "Brick Experiment Channel", cat: "cars and machines" },
+  UCrf6f8hn5oy4alB2WXJCIqA: { title: "ScannerDanner", cat: "cars and machines" },
+  UCEKt2bUDBoRUw3wpPpDOUaA: { title: "The Car Care Nut", cat: "cars and machines" },
+  UC_SvYP0k05UKiJ_2ndB02IA: { title: "blackpenredpen", cat: "education" },
+  UC1_uAIS3r8Vu6JjXWvastJg: { title: "Mathologer", cat: "education" },
+  UCK8XIGR5kRidIw2fWqwyHRA: { title: "Reducible", cat: "education" },
+  UCtYLUTtgS3k1Fg4y5tAhLbw: { title: "StatQuest with Josh Starmer", cat: "education" },
+  UCEWpbFLzoYGPfuWUMFPSaoA: { title: "The Organic Chemistry Tutor", cat: "education" },
+  "UCpCSAcbqs-sjEVfk_hMfY9w": { title: "Zach Star", cat: "education" },
+  "UC1CVzH-XVr3E-kTT6D8hhfg": { title: "FitnessFAQs", cat: "fitness" },
+  UCk2xGMnRZPBGZk55qJaOE9w: { title: "House of Hypertrophy", cat: "fitness" },
+  UCn5fhcGRrCvrmFibPbT6q1A: { title: "Brian Lagerstrom", cat: "food" },
+  UCRIZtPl9nb9RiXc9btSTQNw: { title: "Food Wishes", cat: "food" },
+  UCsaGKqPZnGp_7N80hcHySGQ: { title: "Tasting History with Max Miller", cat: "food" },
+  UCCDOQrpqLqKVcTCKzqarxLg: { title: "ChessNetwork", cat: "games" },
+  "UCdp4_l1vPmpN-gDbUwhaRUQ": { title: "Branch Education", cat: "how it works" },
+  UCSksodwjNeOQ3Oywr1G4Nag: { title: "Engineezy", cat: "how it works" },
+  "UCbsfyGlrjrKQC0gbzK0-EiA": { title: "Jared Owen", cat: "how it works" },
+  "UCEgYhf84VjXDz-W7a9-rdCQ": { title: "Two Bit da Vinci", cat: "how it works" },
+  "UCG-KntY7aVnIGXYEBQvmBAQ": { title: "Thomas Frank", cat: "ideas" },
+  UCmTqZ28TaM7V_g7uJVuBAMw: { title: "AMAU", cat: "islam" },
+  UCWsdcrre0WbCWML_PnuzoAg: { title: "assimalhakeem", cat: "islam" },
+  UCvv7gvo7ZtNd0FTUGNdKs1w: { title: "Omar Hisham Al Arabi", cat: "islam" },
+  UCWtv88r5YDUY5yHCBUib0IA: { title: "QuranReflect", cat: "islam" },
+  UC4KC9OS3dZZcoNhY__KFSog: { title: "Suhaib Webb", cat: "islam" },
+  "UClUa7-iHJNKEM2e_zWYSPQg": { title: "Yasir Qadhi", cat: "islam" },
+  UCivA7_KLKWo43tFcCkFvydw: { title: "Applied Science", cat: "science" },
+  UCvFApMFo_AafXbHRyEJefjA: { title: "Extractions&Ire", cat: "science" },
+  UCFhXFikryT4aFcLkLw2LBLA: { title: "NileRed", cat: "science" },
+  "UC9lztld5qPi-6WZ9_QIVR6g": { title: "Parth G", cat: "science" },
+  "UCuR-ZdVJtF3muYhYUQ-he-Q": { title: "Coaches' Voice", cat: "soccer" },
+  UCosnWgi3eorc1klEQ8pIgJQ: { title: "Afrotechmods", cat: "tech" },
+  UCu7_D0o48KbfhpEohoP7YSQ: { title: "Andreas Spiess", cat: "tech" },
+  UCVhQ2NnY5Rskt6UjCUkJ_DA: { title: "ArjanCodes", cat: "tech" },
+  UCg6gPGh8HU2U01vaFCAsvmQ: { title: "Chris Titus Tech", cat: "tech" },
+  UCCezIgC97PvUuR4_gbFUs5g: { title: "Corey Schafer", cat: "tech" },
+  UCNzszbnvQeFzObW0ghk0Ckw: { title: "Dave's Garage", cat: "tech" },
+  UCzml9bXoEM0itbcE96CB03w: { title: "DroneBot Workshop", cat: "tech" },
+  "UC-yuWVUplUJZvieEligKBkA": { title: "javidx9", cat: "tech" },
+  "UCR-DXc1voovS8nhAvccRZhg": { title: "Jeff Geerling", cat: "tech" },
+  "UCHkYOD-3fZbuGhwsADBd9ZQ": { title: "Lawrence Systems", cat: "tech" },
+  "UC6biysICWOJ-C3P4Tyeggzg": { title: "Low Level", cat: "tech" },
+  UCaiL2GDNpLYH6Wokkk1VNcg: { title: "mCoding", cat: "tech" },
+  "UC_mYaQAE6-71rjSN6CeCA-g": { title: "NeetCode", cat: "tech" },
+  UC4JX40jDee_tINbkjycV4Sg: { title: "Tech With Tim", cat: "tech" },
+  "UCQ-W1KE9EYfdxhL6S4twUNw": { title: "The Cherno", cat: "tech" },
+  UCUyeluBRhGPCW4rPe_UvBZQ: { title: "The PrimeTime", cat: "tech" },
+  UCFbNIlppjAuEX4znoulh0Cw: { title: "Web Dev Simplified", cat: "tech" },
+  "UCworsKCR-Sx6R6-BnIjS2MA": { title: "Clickspring", cat: "trades" },
+  "UCXBNF-A7QlYT3tT-B9N4ElA": { title: "Jonathan Katz-Moses", cat: "trades" },
+  UCckETVOT59aYw80B36aP9vw: { title: "MatthiasWandel", cat: "trades" },
+  UCD80T1s2Za4K682CQDGwEKQ: { title: "Wristwatch Revival", cat: "trades" },
+  UC4mftUX7apmV1vsVXZh7RTw: { title: "Drachinifel", cat: "true stories" },
+  "UCK09g6gYGMvU-0x1VCF1hgA": { title: "Military History Visualized", cat: "true stories" },
+  UCX7katl3DVmch4D7LSvqbVQ: { title: "Montemayor", cat: "true stories" }
+};
+var LONG_REMOVED = [
+  "xLftqtsiFBs",
+  "tcRxa6E1MUw",
+  "ECt0TAl41Zk"
+];
+
+var DAY = 864e5;
+var CHANNELS_A_RUN = 25;
+var PICTURES_AGAIN = 7 * DAY;
+var DETAILS_AGAIN = 5 * DAY;
+function fits(v) {
+  const s = v.snippet;
+  const secs = seconds(v.contentDetails.duration);
+  return s.channelId in LONG_CHANNELS && v.status.embeddable && v.status.privacyStatus === "public" && s.liveBroadcastContent !== "live" && s.liveBroadcastContent !== "upcoming" && secs >= LONG.min && secs <= LONG.max && !leftOut(s) && !mentionsWomen(`${s.title}
+${s.description}
+${(s.tags ?? []).join(" ")}
+${s.channelTitle}`);
+}
+async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()) {
+  const listPath = path.join(dir, "long.json");
+  const statePath2 = path.join(dir, "long-state.json");
+  const read = (f, none) => existsSync2(f) ? { ...none, ...JSON.parse(readFileSync2(f, "utf8")) } : none;
+  const state = read(statePath2, { no: [], channels: {}, seen: {} });
+  const no = /* @__PURE__ */ new Set([...state.no, ...LONG_REMOVED]);
+  const have = new Map(read(listPath, { videos: [] }).videos.map((v) => [v.id, v]));
+  for (const v of have.values()) if (no.has(v.id) || !(v.channelId in LONG_CHANNELS)) have.delete(v.id);
+  const was = have.size;
+  let units = 0;
+  const get = async (ids) => {
+    units++;
+    return (await ask("videos", { part: "snippet,contentDetails,status,statistics", id: ids.join(",") }, key2)).items ?? [];
+  };
+  const entry = (v, men) => ({
+    id: v.id,
+    channelId: v.snippet.channelId,
+    channelTitle: v.snippet.channelTitle,
+    title: v.snippet.title,
+    at: new Date(now).toISOString(),
+    cat: LONG_CHANNELS[v.snippet.channelId].cat,
+    secs: seconds(v.contentDetails.duration),
+    views: v.statistics?.viewCount ? Number(v.statistics.viewCount) : void 0,
+    published: v.snippet.publishedAt,
+    men
+  });
+  const save2 = () => {
+    const videos = [...have.values()];
+    writeFileSync2(listPath, JSON.stringify({ v: 1, updated: (/* @__PURE__ */ new Date()).toISOString(), videos }));
+    const seen = Object.fromEntries(Object.entries(state.seen).filter(([id]) => have.has(id)));
+    writeFileSync2(statePath2, JSON.stringify({ no: [...no].slice(-6e4), channels: state.channels, seen }));
+  };
+  const look = async (id) => {
+    const r = await checker2.byId(`wide:${id}`);
+    return r.verdict === "ok" ? r.men : null;
+  };
+  const old2 = [...have.values()].filter((v) => now - Date.parse(v.at) > DETAILS_AGAIN).slice(0, 300);
+  for (let i = 0; i < old2.length; i += 50) {
+    const batch = old2.slice(i, i + 50);
+    const items = new Map((await get(batch.map((v) => v.id))).map((v) => [v.id, v]));
+    if (batch.length >= 10 && items.size < batch.length / 2) continue;
+    for (const v of batch) {
+      const x = items.get(v.id);
+      if (x && fits(x)) have.set(v.id, entry(x, v.men ?? 0));
+      else {
+        have.delete(v.id);
+        if (x) no.add(v.id);
+      }
+    }
+  }
+  const again2 = [...have.keys()].filter((id) => now - Date.parse(state.seen[id] ?? "2000") > PICTURES_AGAIN).slice(0, 120);
+  const results = await Promise.all(again2.map(async (id) => [id, await look(id)]));
+  const failed = results.filter(([, men]) => men === null).length;
+  if (failed <= Math.max(3, again2.length * 0.2))
+    for (const [id, men] of results) {
+      if (men !== null) state.seen[id] = new Date(now).toISOString();
+      else {
+        have.delete(id);
+        no.add(id);
+      }
+    }
+  save2();
+  const order = Object.keys(LONG_CHANNELS).sort((a, b) => (state.channels[a]?.at ?? "").localeCompare(state.channels[b]?.at ?? ""));
+  for (const ch of order.slice(0, CHANNELS_A_RUN)) {
+    if (Date.now() > stopAt2) break;
+    try {
+      const c = state.channels[ch];
+      for (const page of c?.page ? [void 0, c.page] : [void 0]) {
+        units++;
+        const l = await ask(
+          "playlistItems",
+          { part: "contentDetails", playlistId: "UULF" + ch.slice(2), maxResults: "50", ...page ? { pageToken: page } : {} },
+          key2
+        );
+        if (!c || page) state.channels[ch] = { at: "", page: l.nextPageToken };
+        const ids = (l.items ?? []).map((i) => i.contentDetails.videoId).filter((id) => !have.has(id) && !no.has(id));
+        if (!ids.length) continue;
+        await Promise.all(
+          (await get(ids)).map(async (v) => {
+            if (v.snippet.liveBroadcastContent === "live" || v.snippet.liveBroadcastContent === "upcoming") return;
+            const men = fits(v) ? await look(v.id) : null;
+            if (men === null) return void no.add(v.id);
+            have.set(v.id, entry(v, men));
+            state.seen[v.id] = new Date(now).toISOString();
+          })
+        );
+      }
+      state.channels[ch] = { ...state.channels[ch], at: new Date(now).toISOString() };
+      save2();
+    } catch (e) {
+      if (e.reason === "quota") break;
+      state.channels[ch] = { ...state.channels[ch], at: new Date(now).toISOString() };
+    }
+  }
+  save2();
+  console.log(`Long videos: ${have.size} (was ${was}), ${units} lookups.`);
+  return units;
+}
+
 var ROBOT_LIKES = Object.fromEntries(
   (true ? "" : "").split(",").map((k) => k.trim()).filter(Boolean).map((k) => [k, 4])
 );
@@ -3247,13 +3443,13 @@ function splitByChannel(shorts, channels, held = []) {
   return { channels: n, files };
 }
 
-import path2 from "node:path";
-import { readFileSync as readFileSync2, writeFileSync as writeFileSync2, existsSync as existsSync2, mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import path3 from "node:path";
+import { readFileSync as readFileSync3, writeFileSync as writeFileSync3, existsSync as existsSync3, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 
 import * as tf from "@tensorflow/tfjs-node";
 import * as cocoSsd from "@tensorflow-models/coco-ssd";
 import * as faceapi from "@vladmandic/face-api";
-import path from "node:path";
+import path2 from "node:path";
 
 var CLEARLY_FEMALE = 0.15;
 var RULES = { person: 0.3, face: 0.3, sureMale: 0.9, minAge: 16, minFace: 28, minPerson: 60 };
@@ -3333,9 +3529,9 @@ function prepare(img) {
   });
 }
 async function loadNodeChecker(modelsDir2, rules = RULES) {
-  const people2 = await cocoSsd.load({ base: "lite_mobilenet_v2", modelUrl: "file://" + path.join(modelsDir2, "people-h", "model.json") });
-  await faceapi.nets.ssdMobilenetv1.loadFromDisk(path.join(modelsDir2, "face"));
-  await faceapi.nets.ageGenderNet.loadFromDisk(path.join(modelsDir2, "face"));
+  const people2 = await cocoSsd.load({ base: "lite_mobilenet_v2", modelUrl: "file://" + path2.join(modelsDir2, "people-h", "model.json") });
+  await faceapi.nets.ssdMobilenetv1.loadFromDisk(path2.join(modelsDir2, "face"));
+  await faceapi.nets.ageGenderNet.loadFromDisk(path2.join(modelsDir2, "face"));
   const faceOpts = new faceapi.SsdMobilenetv1Options({ minConfidence: rules.face, maxResults: 30 });
   const look = async (pic) => {
     const [h, w] = pic.shape;
@@ -3406,7 +3602,8 @@ if (process.argv[2] === "--checker") {
   const checker2 = await loadNodeChecker(process.argv[3]);
   process.on("message", async (id) => {
     const info = { men: 0 };
-    const verdict = await checkPictures(id, checker2, info).catch(() => "unsure");
+    const wide = id.startsWith("wide:");
+    const verdict = await checkPictures(wide ? id.slice(5) : id, checker2, info, wide ? WIDE_STILLS : void 0).catch(() => "unsure");
     process.send({ id, verdict, men: info.men }, void 0, void 0, () => {
     });
   });
@@ -3416,11 +3613,11 @@ if (process.argv[2] === "--checker") {
   });
 }
 if (process.argv[2] === "--probe") {
-  await probe(JSON.parse(readFileSync2(process.argv[3], "utf8")), process.argv[4], Number(process.argv[5]), Number(process.argv[6]), process.env.YT_KEY.trim());
+  await probe(JSON.parse(readFileSync3(process.argv[3], "utf8")), process.argv[4], Number(process.argv[5]), Number(process.argv[6]), process.env.YT_KEY.trim());
   process.exit(0);
 }
 if (process.argv[2] === "--list") {
-  await list(JSON.parse(readFileSync2(process.argv[3], "utf8")), process.argv[4], Number(process.argv[5]), process.env.YT_KEY.trim());
+  await list(JSON.parse(readFileSync3(process.argv[3], "utf8")), process.argv[4], Number(process.argv[5]), process.env.YT_KEY.trim());
   process.exit(0);
 }
 if (process.argv[2] === "--check") {
@@ -3438,7 +3635,7 @@ var minutes = Number(minutesArg ?? 40);
 var stopAt = Date.now() + minutes * 6e4;
 var KEEP = 6e4;
 setLimits({ approved: KEEP, rejected: 5e5, held: 4e3, searches: 70, units: 8e3 });
-var lib = existsSync2(statePath) ? { ...empty(), ...JSON.parse(readFileSync2(statePath, "utf8")) } : empty();
+var lib = existsSync3(statePath) ? { ...empty(), ...JSON.parse(readFileSync3(statePath, "utf8")) } : empty();
 setLimits({ searches: Math.min(70, (lib.quota.searches ?? 0) + Number(process.env.SEARCHES ?? 14)) });
 for (const id of lib.blockedChannels) if (lib.channels[id]) lib.channels[id] = { ...lib.channels[id], no: 0, fetchedAt: void 0 };
 var REMOVED = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...lib.approved.filter(leftOut).map((s) => s.id)]);
@@ -3473,7 +3670,7 @@ for (const line of (process.env.MY_CHANNELS ?? "").split(/[\n,]+/)) {
 }
 var save = () => {
   const bare = (list2 = []) => list2.map((s) => ({ ...s, description: "" }));
-  writeFileSync2(statePath, JSON.stringify({ ...lib, likes: {}, approved: bare(lib.approved), held: bare(lib.held) }));
+  writeFileSync3(statePath, JSON.stringify({ ...lib, likes: {}, approved: bare(lib.approved), held: bare(lib.held) }));
   const shorts = lib.approved.map(({ id, channelId, channelTitle, title, at, cat, secs, views, likes, comments, published, men }) => ({
     id,
     channelId,
@@ -3488,15 +3685,15 @@ var save = () => {
     published,
     men
   }));
-  const dir = path2.join(path2.dirname(libraryPath), "list");
+  const dir = path3.join(path3.dirname(libraryPath), "list");
   const { index, files } = split(shorts, void 0, looked);
   mkdirSync(dir, { recursive: true });
-  for (const [name, part] of files) writeFileSync2(path2.join(dir, name), JSON.stringify({ shorts: part }));
+  for (const [name, part] of files) writeFileSync3(path3.join(dir, name), JSON.stringify({ shorts: part }));
   const own = splitByChannel(shorts, lib.channels, lib.held);
-  for (const [name, part] of own.files) writeFileSync2(path2.join(dir, name), JSON.stringify(part));
-  writeFileSync2(path2.join(dir, "index.json"), JSON.stringify({ ...index, channels: own.channels }));
-  for (const old2 of readdirSync(dir)) if (old2 !== "index.json" && !files.has(old2) && !own.files.has(old2)) unlinkSync(path2.join(dir, old2));
-  writeFileSync2(libraryPath, JSON.stringify({ v: 1, updated: index.updated, shorts: shorts.slice(-3e3) }));
+  for (const [name, part] of own.files) writeFileSync3(path3.join(dir, name), JSON.stringify(part));
+  writeFileSync3(path3.join(dir, "index.json"), JSON.stringify({ ...index, channels: own.channels }));
+  for (const old2 of readdirSync(dir)) if (old2 !== "index.json" && !files.has(old2) && !own.files.has(old2)) unlinkSync(path3.join(dir, old2));
+  writeFileSync3(libraryPath, JSON.stringify({ v: 1, updated: index.updated, shorts: shorts.slice(-3e3) }));
 };
 var checker = await checkers(Number(process.env.CHECKERS ?? 2), modelsDir);
 var old = lib;
@@ -3510,6 +3707,12 @@ if (old.peopleLabel !== 2) {
   };
   console.log(`Looked again for people: ${lib.approved.filter((s) => s.men).length} of ${again2.length} really have them.`);
 }
+if (process.env.LONG !== "no")
+  try {
+    lib = spend(lib, await findLong(path3.dirname(libraryPath), key, checker, Math.min(stopAt, Date.now() + minutes * 6e4 * 0.2)));
+  } catch (e) {
+    console.log("Long videos: stopped,", e.message);
+  }
 var before = lib.approved.length;
 var started = Date.now();
 var checked = 0;

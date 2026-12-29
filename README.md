@@ -10,6 +10,8 @@ or picture is saved, and details are refreshed or dropped within 30 days, as You
   and takes an optional one, `MY_CHANNELS`: links of channels to check first, one a line. They're never printed or marked.
 - Branch `data`: what it has found. Always a single commit, so the project never grows.
 - `save.mjs`: a last look before saving, so a broken list never replaces a good one.
+- `long.json` on `data`: long videos. Only from channels looked at by eye, and only if the words, the cover and
+  all three full-width stills pass.
 - `models`: the picture checkers. People: COCO-SSD (TensorFlow.js, Apache 2.0). Faces: face-api (MIT).
 
 Nothing about anyone who uses the app is here: no likes, history or keys.
