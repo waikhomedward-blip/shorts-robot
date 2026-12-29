@@ -3056,7 +3056,7 @@ var LONG_REMOVED = [
 ];
 
 var DAY = 864e5;
-var CHANNELS_A_RUN = 25;
+var CHANNELS_A_RUN = 100;
 var PICTURES_AGAIN = 7 * DAY;
 var DETAILS_AGAIN = 5 * DAY;
 function fits(v) {
@@ -3134,7 +3134,8 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     if (Date.now() > stopAt2) break;
     try {
       const c = state.channels[ch];
-      for (const page of c?.page ? [void 0, c.page] : [void 0]) {
+      const pages = c?.page ? [void 0, c.page] : [void 0];
+      for (const page of pages) {
         units++;
         const l = await ask(
           "playlistItems",
@@ -3142,6 +3143,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
           key2
         );
         if (!c || page) state.channels[ch] = { at: "", page: l.nextPageToken };
+        if (!c && !page && l.nextPageToken) pages.push(l.nextPageToken);
         const ids = (l.items ?? []).map((i) => i.contentDetails.videoId).filter((id) => !have.has(id) && !no.has(id));
         if (!ids.length) continue;
         await Promise.all(
