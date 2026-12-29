@@ -3052,7 +3052,10 @@ var LONG_CHANNELS = {
 var LONG_REMOVED = [
   "xLftqtsiFBs",
   "tcRxa6E1MUw",
-  "ECt0TAl41Zk"
+  "ECt0TAl41Zk",
+  "76KzONEV5gA",
+  "fxtnI407djY",
+  "s6w0tSg-msk"
 ];
 
 var DAY = 864e5;
