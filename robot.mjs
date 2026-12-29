@@ -3456,6 +3456,20 @@ import * as cocoSsd from "@tensorflow-models/coco-ssd";
 import * as faceapi from "@vladmandic/face-api";
 import path2 from "node:path";
 
+async function getStill(url, waits = [500, 3e3], ask = fetch) {
+  for (let i = 0; ; i++) {
+    let busy = true;
+    try {
+      const res = await ask(url, { signal: AbortSignal.timeout(2e4) });
+      if (res.ok) return new Uint8Array(await res.arrayBuffer());
+      busy = res.status >= 500 || res.status === 429;
+    } catch {
+    }
+    if (!busy || i >= waits.length) throw new Error("missing");
+    await new Promise((r) => setTimeout(r, waits[i]));
+  }
+}
+
 var CLEARLY_FEMALE = 0.15;
 var RULES = { person: 0.3, face: 0.3, sureMale: 0.9, minAge: 16, minFace: 28, minPerson: 60 };
 function tiles(w, h) {
@@ -3560,14 +3574,9 @@ async function loadNodeChecker(modelsDir2, rules = RULES) {
     }
     return seen;
   };
-  const get = async (url) => {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("missing");
-    return new Uint8Array(await res.arrayBuffer());
-  };
   const early = /* @__PURE__ */ new Map();
   const verdictUrl = async (url) => {
-    const bytes = await (early.get(url) ?? get(url));
+    const bytes = await (early.get(url) ?? getStill(url));
     const img = tf.node.decodeImage(bytes, 3);
     try {
       if (img.shape[1] <= 160) throw new Error("missing");
@@ -3593,7 +3602,7 @@ async function loadNodeChecker(modelsDir2, rules = RULES) {
     prefetch: (urls) => {
       early.clear();
       for (const u of urls) {
-        const p = get(u);
+        const p = getStill(u);
         p.catch(() => {
         });
         early.set(u, p);
