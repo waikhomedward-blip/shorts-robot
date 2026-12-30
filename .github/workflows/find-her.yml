@@ -55,7 +55,6 @@ jobs:
         env:
           YT_KEY: ${{ secrets.YT_KEY }}
           CHECKERS: '4'
-          LONG: 'no'
           SEARCHES: ${{ inputs.searches || '6' }}
           MINUTES: ${{ inputs.minutes || '45' }}
         run: node robot-her.mjs data/state.json data/library.json models "$MINUTES"

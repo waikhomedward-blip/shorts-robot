@@ -348,7 +348,9 @@ var REMOVED_BY_EYE = [
   "xD4pNo3VbSI",
   "yIG1i8p5Sds",
   "ygSR0TssmRQ",
-  "8aFL57xEpHo"
+  "8aFL57xEpHo",
+  "QYxyY24IxmE",
+  "QMLAh0YCSKI"
 ];
 var LONG_REMOVED = [
   "xLftqtsiFBs",
@@ -3191,7 +3193,6 @@ var HER_STARTERS = {
     { id: "UCAQg09FkoobmLquNNoO4ulg", title: "linguamarina" },
     { id: "UCAoMPWcQKA_9Af5YhWdrZgw", title: "MyLifeAsEva" },
     { id: "UCC6SnQ0aQBg2OHRVrvAW5Zw", title: "Mama Nurse Tina" },
-    { id: "UCGc0CTgZpHa_xIlZcTahD7A", title: "Hannah Berner" },
     { id: "UCMTcsanYhBtOb096XegDZQA", title: "AccurateEnglish" },
     { id: "UCfG2VhlQgy5bHGmkpeKcjVA", title: "Spanish After Hours" },
     { id: "UCaYF1G_L5J7sqJzEeBVUDzw", title: "Rowena Tsai" }
@@ -3201,7 +3202,6 @@ var HER_STARTERS = {
     { id: "UC1-szPBG7Oh4icM1FcQakQg", title: "Fleur DeForce" },
     { id: "UC21yq4sq8uxTcfgIxxyE9VQ", title: "Carli Bybel" },
     { id: "UC6jgzx2g3nlbaYkd8EMweKA", title: "Jaclyn Hill" },
-    { id: "UCJttQwY6KBhwov_2wKywtqA", title: "NikkiPhillippi" },
     { id: "UCK-4JyAcQYBasFAe367on7w", title: "RachhLoves" },
     { id: "UCgWfS_47YPVbKx5EK4FLm4A", title: "Jenn Im" },
     { id: "UCjEPwaev8_zrpafISAPhruA", title: "Nicola Chapman" },
@@ -3471,7 +3471,30 @@ var HIS_LONG = {
   "UCK09g6gYGMvU-0x1VCF1hgA": { title: "Military History Visualized", cat: "true stories" },
   UCX7katl3DVmch4D7LSvqbVQ: { title: "Montemayor", cat: "true stories" }
 };
-var HER_LONG = {};
+var HER_LONG = {
+  UCz71kJLcrKwBVh_adAatZqA: { title: "Beautybyjosiek", cat: "beauty" },
+  UCtC8m_F7jX2fGOQ3_nomg4g: { title: "Emily Noel", cat: "beauty" },
+  UCGeNhLPJHs8kJ9VfM35Okqg: { title: "Hailey in Bookland", cat: "books" },
+  UC0j4LSwYeD63QCQXO_UdlDA: { title: "Hooked by Robin", cat: "crafts" },
+  UCGyRmKb_SCqVcSqzYhiD2lw: { title: "Made to Sew", cat: "crafts" },
+  UC2QSX1z7lvF3bWXv6sK0UXw: { title: "Professor Pincushion", cat: "crafts" },
+  UCRGXV1QlxZ8aucmE45tRx8w: { title: "NancyPi", cat: "education" },
+  "UCA9k6Z3B9ywXmwKh-zpBwfw": { title: "BodyFit By Amy", cat: "fitness" },
+  UCpis3RcTw6t47XO0R_KY4WQ: { title: "Caroline Girvan", cat: "fitness" },
+  UCOpsZxrmeDARilha1uq4slA: { title: "Heather Robertson", cat: "fitness" },
+  UCpQ34afVgk8cRQBjSJ1xuJQ: { title: "MadFit", cat: "fitness" },
+  "UC-0CzRZeML8zw4pFTVDq65Q": { title: "SarahBethYoga", cat: "fitness" },
+  UCFKE7WVJfvaHW5q283SxchA: { title: "Yoga With Adriene", cat: "fitness" },
+  UCX32D3gKXENrhOXdZjWWtMA: { title: "Yoga with Kassandra", cat: "fitness" },
+  UCuM9fe_QPFMTJT3uQmoNMFg: { title: "fitbymik", cat: "fitness" },
+  UCB7wvgp4HUBe5TD10jIgxDg: { title: "jessicasmithtv", cat: "fitness" },
+  UCB9IPcQ_x8dO66s1Y9FZUDg: { title: "Bigger Bolder Baking with Gemma Stafford", cat: "food" },
+  "UCEVvfZJn01tjP-DXiSStThQ": { title: "Cakes by MK", cat: "food" },
+  "UCifka0jPnc_CPKHHI3-iLFw": { title: "Leigh Anne Wilkes", cat: "food" },
+  UCb75CvYbm5BXpbEkGqFKABw: { title: "Manjula's Kitchen", cat: "food" },
+  UCrRiVfHqBIIvSgKmgnSY66g: { title: "mmmEnglish", cat: "languages" },
+  UCLol1Zr34U_Cof3cmjLhzdw: { title: "Haute Hijab", cat: "modest fashion" }
+};
 var LONG_CHANNELS = HER ? HER_LONG : HIS_LONG;
 
 var DAY = 864e5;
