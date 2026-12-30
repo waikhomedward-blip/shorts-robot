@@ -2026,9 +2026,11 @@ var WOMEN_EMOJI = /[\u{1F469}\u{1F467}\u{1F475}\u{1F478}\u{1F470}\u{1F930}\u{1F9
 var WOMEN_WORDS_OTHER = /\b(vtuber|vtubers|mujer|mujeres|chica|chicas|niña|niñas|señora|novia|esposa|mulher|mulheres|menina|meninas|garota|garotas|femme|femmes|fille|filles|frau|frauen|mädchen|freundin|donna|donne|ragazza|ragazze|kadın|kız|wanita|cewek|perempuan|babae|dalaga)\b/i;
 var WOMEN_SIGNS = /(女|她|妹|姐|娘|嫁|妻|少女|ガール|ギャル|ずんだもん|여자|소녀|언니|누나|아내|여친|लड़की|महिला|औरत|बहन|فتاة|امرأة|بنت|نساء|девушк|женщин|девочк)/u;
 var LEFT_OUT = /south\s?park/i;
+var ALCOHOL = /\b(alcohol(ic|ics|ism)?|beers?|wines?|winery|whisk(e)?ys?|vodka|rum|tequila|mezcal|bourbon|champagne|prosecco|cognac|liquors?|liqueurs?|booze|brewery|bartenders?|moonshine|mojitos?|sangria|drunk|hangover|sober|(?<!(shrimp|prawn|fruit) )cocktails?)\b/i;
 var DRAWN_GIRLS = /* @__PURE__ */ new Set(["UCInT34AJQaNyQ1V1PTEpv7w", "UCLqCmbd6bgcLaBVz3aA-68A", "UCLU5i4WFiFGj3Q7GRAxSxLA", "UCvmmTtQCfB0aphHYItxR0gQ"]);
-var LEFT_OUT_CHANNELS = /* @__PURE__ */ new Set(["UCxE5vf1sXfaah0p20RO2jjw"]);
+var LEFT_OUT_CHANNELS = /* @__PURE__ */ new Set(["UCxE5vf1sXfaah0p20RO2jjw", "UCUseCJIxUbK_WIn0sUvBZVg"]);
 var leftOut = (s) => !!s.id && REMOVED.has(s.id) || LEFT_OUT.test(`${s.title}
+${s.channelTitle}`) || ALCOHOL.test(`${s.title}
 ${s.channelTitle}`) || !!s.channelId && (DRAWN_GIRLS.has(s.channelId) || LEFT_OUT_CHANNELS.has(s.channelId));
 function mentionsWomen(text) {
   return WOMEN_WORDS.test(text) || WOMEN_WORDS_OTHER.test(text) || WOMEN_SIGNS.test(text) || WOMEN_EMOJI.test(text);
@@ -3669,7 +3671,7 @@ var lib = existsSync3(statePath) ? { ...empty(), ...JSON.parse(readFileSync3(sta
 setLimits({ searches: Math.min(70, (lib.quota.searches ?? 0) + Number(process.env.SEARCHES ?? 14)) });
 for (const id of lib.blockedChannels) if (lib.channels[id]) lib.channels[id] = { ...lib.channels[id], no: 0, fetchedAt: void 0 };
 var REMOVED2 = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...lib.approved.filter(leftOut).map((s) => s.id)]);
-lib = { ...lib, approved: lib.approved.filter((s) => !REMOVED2.has(s.id)), rejected: [.../* @__PURE__ */ new Set([...lib.rejected, ...REMOVED2])] };
+lib = { ...lib, approved: lib.approved.filter((s) => !REMOVED2.has(s.id)), held: lib.held?.filter((s) => !leftOut(s)), rejected: [.../* @__PURE__ */ new Set([...lib.rejected, ...REMOVED2])] };
 var again = await refresh(lib, key, Math.max(300, Math.ceil(lib.approved.length / 40)));
 lib = spend(again.lib, again.units);
 console.log(`Asked again about ${again.asked}: ${again.dropped} gone or no longer fit.`);
