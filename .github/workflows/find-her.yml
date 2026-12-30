@@ -1,0 +1,75 @@
+name: Find Shorts for women
+on:
+  schedule:
+    # The same as find.yml, for the version that shows women and never men. Its own list, on the branch data-her.
+    - cron: '26,56 * * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How many minutes to look
+        default: '45'
+      searches:
+        description: Most searches this run (YouTube allows 100 a day)
+        default: '6'
+permissions:
+  contents: write
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.last.outputs.go }}
+    steps:
+      - id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          last=$(date -d "$(gh api "repos/$GITHUB_REPOSITORY/commits/data-her" --jq .commit.committer.date)" +%s)
+          mins=$(( ($(date +%s) - last) / 60 ))
+          echo "The list was last saved $mins minutes ago."
+          if [ "$mins" -ge 210 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+  find:
+    needs: due
+    if: needs.due.outputs.go == 'yes'
+    concurrency:
+      group: find-her
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: data-her
+          path: data
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: cp data/state.json "$RUNNER_TEMP/before.json"
+      - name: Find and check Shorts
+        env:
+          YT_KEY: ${{ secrets.YT_KEY }}
+          CHECKERS: '4'
+          LONG: 'no'
+          SEARCHES: ${{ inputs.searches || '6' }}
+          MINUTES: ${{ inputs.minutes || '45' }}
+        run: node robot-her.mjs data/state.json data/library.json models "$MINUTES"
+      - name: Save the list
+        env:
+          BEFORE: ${{ runner.temp }}/before.json
+        run: |
+          node save.mjs "$BEFORE" data
+          cd data
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "shorts-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Always a single commit, so the project never grows.
+          git checkout -q --orphan new
+          git commit -qm "The ready list"
+          git push -q -f origin new:data-her

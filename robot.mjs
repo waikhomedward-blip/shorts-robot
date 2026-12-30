@@ -55,6 +55,174 @@ function proxy() {
   return out;
 }
 
+var MEN_WORDS = /\b(man|men|mens|boy|boys|male|males|he|hes|him|his|himself|husband|hubby|boyfriend|bf|fianc[eé]|dad|dads|daddy|father|fathers|papa|baba|grandpa|granddad|grandfather|brother|brothers|bro|bros|sons|my son|uncle|nephew|king|prince|groom|sir|mr|mister|gentleman|gentlemen|dude|dudes|lad|lads|beard|bearded|barber|couple|couples|wedding|kiss|kissing|crush|dating|prank|imam|sheikh|shaykh|mufti|ustadh|maulana|pastor|rapper|bodybuilder|footballer|joe rogan|andrew tate|mrbeast)\b/i;
+var MEN_WORDS_OTHER = /\b(hombre|hombres|chico|chicos|niño|niños|marido|esposo|novio|homem|homens|menino|meninos|garoto|namorado|homme|hommes|garçon|garçons|mari|männer|junge|jungs|ehemann|uomo|uomini|ragazzo|ragazzi|marito|erkek|adam|koca|pria|cowok|suami|laki|lalaki)\b/i;
+var MEN_SIGNS = /(男|他|彼氏|爸|哥|弟|叔|爷|旦那|パパ|남자|남편|오빠|아빠|소년|लड़का|पति|आदमी|भाई|पापा|رجل|رجال|زوجي|ابني|الشيخ|شيخ|мужчин|парень|мальчик|муж)/u;
+var MEN_EMOJI = /[\u{1F468}\u{1F466}\u{1F474}\u{1F9D4}\u{1F934}\u{1F935}\u{1F385}\u{1F57A}\u{1F454}\u{2642}\u{1F46C}\u{1F46B}\u{1F46A}\u{1F48F}\u{1F491}]/u;
+var INDECENT = /\b(bikini|bikinis|swimsuit|lingerie|twerk|twerking|sexy|onlyfans|thirst trap|nude|topless|braless|strip(per|tease)|try[- ]on haul)\b/i;
+function mentionsMen(text) {
+  return MEN_WORDS.test(text) || MEN_WORDS_OTHER.test(text) || MEN_SIGNS.test(text) || MEN_EMOJI.test(text) || INDECENT.test(text);
+}
+var HER_SEARCHES = {
+  food: [
+    "easy dinner recipe",
+    "baking recipe",
+    "healthy breakfast ideas",
+    "cake decorating",
+    "sourdough at home",
+    "vegan recipe easy",
+    "korean home cooking",
+    "lunch box ideas",
+    "dessert no bake",
+    "what i eat in a day",
+    "indian home cooking",
+    "middle eastern recipe",
+    "ramadan recipes",
+    "high protein meals",
+    "kitchen hacks"
+  ],
+  beauty: [
+    "skincare routine",
+    "dermatologist skincare tips",
+    "makeup tutorial beginner",
+    "natural makeup look",
+    "hair care routine",
+    "curly hair routine",
+    "nail art",
+    "sunscreen explained",
+    "korean skincare",
+    "eyeliner tutorial",
+    "heatless curls",
+    "hijab tutorial",
+    "perfume review"
+  ],
+  fashion: ["modest fashion", "outfit ideas", "capsule wardrobe", "styling tips", "thrift flip", "abaya styling", "colour analysis", "how to style scarf", "wardrobe organization"],
+  home: [
+    "home organization",
+    "cleaning motivation",
+    "room makeover diy",
+    "apartment decorating ideas",
+    "pantry organization",
+    "cleaning hacks",
+    "small space ideas",
+    "cozy home",
+    "thrifted home decor",
+    "laundry tips"
+  ],
+  crafts: [
+    "crochet beginner",
+    "sewing tutorial",
+    "embroidery",
+    "knitting tips",
+    "polymer clay",
+    "resin art",
+    "journaling ideas",
+    "candle making",
+    "pottery wheel",
+    "quilting",
+    "diy gifts",
+    "bookbinding"
+  ],
+  fitness: [
+    "pilates at home",
+    "yoga stretch",
+    "home workout no equipment",
+    "strength training for women",
+    "walking workout",
+    "glute workout form",
+    "stretching routine",
+    "postpartum workout",
+    "core workout pilates",
+    "gym tips for women"
+  ],
+  health: [
+    "hormone health explained",
+    "nutritionist tips",
+    "sleep tips doctor",
+    "psychologist explains",
+    "therapist advice",
+    "pcos nutrition",
+    "anxiety tips therapist",
+    "gut health dietitian",
+    "period health doctor",
+    "adhd in women"
+  ],
+  family: [
+    "parenting tips",
+    "toddler activities",
+    "montessori at home",
+    "pregnancy tips midwife",
+    "newborn care nurse",
+    "lunch for kids",
+    "teacher classroom ideas",
+    "homeschool day"
+  ],
+  science: [
+    "female scientist explains",
+    "astronomer explains",
+    "biology facts explained",
+    "chemistry teacher",
+    "nasa engineer woman",
+    "ocean science",
+    "psychology facts explained",
+    "math teacher tips"
+  ],
+  languages: [
+    "english teacher tips",
+    "learn korean with teacher",
+    "learn spanish teacher",
+    "arabic teacher lesson",
+    "learn french phrases",
+    "british accent lesson",
+    "learn japanese phrases"
+  ],
+  books: ["book recommendations", "booktok", "reading vlog", "bookshelf tour", "book review fantasy", "classic books worth reading", "kindle recommendations"],
+  islam: [
+    "muslim women reminder",
+    "female islamic scholar",
+    "hijab story",
+    "quran reflection sister",
+    "muslimah motivation",
+    "dua reminder sister",
+    "ramadan routine muslimah",
+    "yasmin mogahed"
+  ],
+  ideas: [
+    "productivity tips",
+    "self improvement for women",
+    "morning routine",
+    "money tips for women",
+    "career advice women",
+    "small business owner",
+    "confidence tips",
+    "minimalism tips",
+    "study with me tips",
+    "interview tips career coach"
+  ],
+  tech: ["women in tech", "coding tips she codes", "iphone tips", "notion tutorial", "canva tutorial", "excel tips teacher", "ai tools explained"],
+  animals: ["cat rescue", "dog training tips", "veterinarian tips", "kitten care", "horse riding tips", "bunny care", "wildlife rescue"],
+  garden: ["gardening tips", "houseplant care", "vegetable garden harvest", "flower arranging", "propagation tips", "balcony garden"],
+  art: ["watercolor tutorial", "sketchbook tour", "digital art process", "calligraphy", "painting process", "drawing tips", "gouache painting"],
+  travel: ["solo female travel", "travel tips packing", "hidden gems travel guide", "van life solo", "budget travel tips", "japan travel tips"],
+  comedy: ["female stand up comedy", "comedian mom jokes", "relatable skit girl", "funny sister skit", "comedy sketch women"],
+  music: ["violin cover", "piano performance", "harp cover", "singer songwriter original", "vocal coach tips", "cello cover"],
+  podcasts: ["podcast women", "female host podcast clip", "women entrepreneurs podcast", "mental health podcast clip", "friendship advice podcast"]
+};
+var HER_EASY = {
+  food: ["pov cooking hands only", "cake decorating satisfying", "baking asmr", "cookie icing satisfying"],
+  crafts: ["crochet pattern close up", "pottery satisfying", "resin satisfying", "embroidery close up", "paper craft tutorial"],
+  home: ["organizing asmr", "restocking asmr", "cleaning asmr", "before and after room"],
+  garden: ["garden timelapse", "flowers blooming timelapse", "plant propagation"],
+  art: ["watercolor satisfying", "painting timelapse", "calligraphy satisfying"],
+  animals: ["cute kittens", "baby animals", "funny cats", "cute bunnies"],
+  beauty: ["nail art close up", "skincare texture"],
+  science: ["science animation explained", "space animation"],
+  books: ["book aesthetic", "cozy reading nook"]
+};
+
+var HER = false ? typeof process !== "undefined" && process.env?.HER === "1" : false;
+var APP = HER ? { name: "Lilac", data: "data-her", check: "no-men", got: "A man got through", about: "no men or boys", words: "men", ok: "women are fine; a man or boy", long: false } : { name: "Shorts", data: "data", check: "no-women", got: "A woman got through", about: "no women or girls", words: "women", ok: "men are fine; a woman or girl", long: true };
+
 var REMOVED_BY_EYE = [
   "INcjYnkSJRo",
   "jx6FsoNN0Jg",
@@ -194,7 +362,7 @@ var LONG_REMOVED = [
 ];
 var REMOVED = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...LONG_REMOVED]);
 
-var ENTERTAINING = {
+var HIS = {
   islam: [
     "quran recitation",
     "quran recitation beautiful",
@@ -554,7 +722,7 @@ var ENTERTAINING = {
     "\u0648\u062B\u0627\u0626\u0642\u064A \u0642\u0635\u064A\u0631"
   ]
 };
-var EASY_TO_CHECK = {
+var HIS_EASY = {
   food: [
     "food stop motion",
     "lego cooking",
@@ -686,6 +854,8 @@ var EASY_TO_CHECK = {
     "\u0642\u0635\u0635 \u0627\u0644\u0623\u0646\u0628\u064A\u0627\u0621 \u0631\u0633\u0648\u0645 \u0645\u062A\u062D\u0631\u0643\u0629"
   ]
 };
+var ENTERTAINING = HER ? HER_SEARCHES : HIS;
+var EASY_TO_CHECK = HER ? HER_EASY : HIS_EASY;
 function addSearches(more) {
   for (const [kind, [any, easy]] of Object.entries(more)) {
     ENTERTAINING[kind] = [.../* @__PURE__ */ new Set([...ENTERTAINING[kind] ?? [], ...any])];
@@ -2035,6 +2205,7 @@ ${s.channelTitle}`) || !!s.channelId && (DRAWN_GIRLS.has(s.channelId) || LEFT_OU
 function mentionsWomen(text) {
   return WOMEN_WORDS.test(text) || WOMEN_WORDS_OTHER.test(text) || WOMEN_SIGNS.test(text) || WOMEN_EMOJI.test(text);
 }
+var wrongWords = HER ? mentionsMen : mentionsWomen;
 var MAX_SECONDS = 180;
 var MAX_REJECTED = 8e3;
 var MAX_HELD = 0;
@@ -2536,7 +2707,7 @@ async function findMore(start, key2, checker2, opts) {
         if (views < 1e5 || (likes != null ? likes / Math.max(1, views) < 0.01 : views < 1e6)) return "no";
       }
       if (ch.no >= 12 && ch.ok === 0 && !opts.channelId && !opts.starters?.has(s.channelId)) return "later";
-      if (mentionsWomen(`${s.title}
+      if (wrongWords(`${s.title}
 ${s.description}
 ${(s.tags ?? []).join(" ")}
 ${s.channelTitle}`)) return "words";
@@ -2612,7 +2783,7 @@ ${s.channelTitle}`)) return "words";
         published: s.publishedAt,
         men: info2.men
       };
-      if (wait || lib2.byEye?.includes(s.channelId) || opts.lookedAt && !info2.men && !opts.lookedAt(s.channelId)) {
+      if (wait || lib2.byEye?.includes(s.channelId) || opts.lookedAt && (HER || !info2.men) && !opts.lookedAt(s.channelId)) {
         lib2 = { ...lib2, rejected: [...lib2.rejected, v.id].slice(-MAX_REJECTED), held: MAX_HELD ? [...lib2.held ?? [], short].slice(-MAX_HELD) : void 0 };
         if (info2.men) perChannel.set(s.channelId, (perChannel.get(s.channelId) ?? 0) + 1);
         else waiting.set(s.channelId, (waiting.get(s.channelId) ?? 0) + 1);
@@ -2653,7 +2824,7 @@ async function probe(names, modelsDir2, minutes2, each, key2) {
         );
         const v = await yt("videos", { part: "snippet,contentDetails,status", id: l.items.map((i) => i.contentDetails.videoId).join(",") }, key2);
         const fits2 = v.items.filter((x) => x.status.embeddable && seconds(x.contentDetails.duration) <= MAX_SECONDS);
-        const clean = fits2.filter((x) => !mentionsWomen(`${x.snippet.title}
+        const clean = fits2.filter((x) => !wrongWords(`${x.snippet.title}
 ${x.snippet.description}
 ${(x.snippet.tags ?? []).join(" ")}
 ${x.snippet.channelTitle}`));
@@ -2721,7 +2892,7 @@ async function list(names, out, pages, key2, long = !!process.env.LONG) {
           had++;
           if (!x.status.embeddable || x.status.privacyStatus !== "public" || s.liveBroadcastContent === "live" || secs > (long ? LONG.max : MAX_SECONDS) || secs < (long ? LONG.min : 3) || leftOut(s))
             continue;
-          if (mentionsWomen(`${s.title}
+          if (wrongWords(`${s.title}
 ${s.description}
 ${(s.tags ?? []).join(" ")}
 ${s.channelTitle}`)) continue;
@@ -3008,6 +3179,107 @@ var STARTERS = {
   ]
 };
 
+var HER_STARTERS = {
+  ideas: [
+    { id: "UC0sA4gvlWFHfdwaPlBDqnGg", title: "muchelleb" },
+    { id: "UCZC45sBWNdkqSQ9Bwtt5lfA", title: "Anna Akana" },
+    { id: "UCuoxrRDDgk3UUnxR4tlkJYQ", title: "Marie Forleo" },
+    { id: "UC0vqIEk7I9og6uY36XJUvvA", title: "Ashley Kiely Living" },
+    { id: "UC4cmBAit8i_NJZE8qK8sfpA", title: "English with Ronnie \xB7 EnglishLessons4U with engVid" },
+    { id: "UC7VJc5MqrIl-lWCeRMJfisQ", title: "Alice In Wonderland " },
+    { id: "UC9DZa3a2lgAioruztFah6Ww", title: "Nastya Svib" },
+    { id: "UCAQg09FkoobmLquNNoO4ulg", title: "linguamarina" },
+    { id: "UCAoMPWcQKA_9Af5YhWdrZgw", title: "MyLifeAsEva" },
+    { id: "UCC6SnQ0aQBg2OHRVrvAW5Zw", title: "Mama Nurse Tina" },
+    { id: "UCGc0CTgZpHa_xIlZcTahD7A", title: "Hannah Berner" },
+    { id: "UCMTcsanYhBtOb096XegDZQA", title: "AccurateEnglish" },
+    { id: "UCfG2VhlQgy5bHGmkpeKcjVA", title: "Spanish After Hours" },
+    { id: "UCaYF1G_L5J7sqJzEeBVUDzw", title: "Rowena Tsai" }
+  ],
+  beauty: [
+    { id: "UC8v4vz_n2rys6Yxpj8LuOBA", title: "KathleenLights" },
+    { id: "UC1-szPBG7Oh4icM1FcQakQg", title: "Fleur DeForce" },
+    { id: "UC21yq4sq8uxTcfgIxxyE9VQ", title: "Carli Bybel" },
+    { id: "UC6jgzx2g3nlbaYkd8EMweKA", title: "Jaclyn Hill" },
+    { id: "UCJttQwY6KBhwov_2wKywtqA", title: "NikkiPhillippi" },
+    { id: "UCK-4JyAcQYBasFAe367on7w", title: "RachhLoves" },
+    { id: "UCgWfS_47YPVbKx5EK4FLm4A", title: "Jenn Im" },
+    { id: "UCjEPwaev8_zrpafISAPhruA", title: "Nicola Chapman" },
+    { id: "UCo5zIpjl2OQkYatd8R0bDaw", title: "DulceCandy " },
+    { id: "UCtC8m_F7jX2fGOQ3_nomg4g", title: "Emily Noel" },
+    { id: "UCuYx81nzzz4OFQrhbKDzTng", title: "Michelle Phan" },
+    { id: "UCvFyPrPVotqsTlqxUmAOYRw", title: "Est\xE9e Lalonde" },
+    { id: "UCz71kJLcrKwBVh_adAatZqA", title: "Beautybyjosiek" },
+    { id: "UCzJIliq68IHSn-Kwgjeg2AQ", title: "Jackie Aina" }
+  ],
+  languages: [
+    { id: "UC9Pbt3q-ihROg1lmmmQdU2w", title: "Go Natural English - Real Life English with Gabby" },
+    { id: "UCEKXieT70wByfvZwP1CxdPQ", title: "English with Jennifer" },
+    { id: "UCPINCItSdAc7SBXxi6AcWpw", title: "LearnArabicwithMaha" },
+    { id: "UCvn_XCl_mgQmt3sD753zdJA", title: "Rachel's English" },
+    { id: "UCz4tgANd4yy8Oe0iXCdSWfA", title: "English with Lucy" },
+    { id: "UCHk14TRSD33vAyx5xKzpcnw", title: "Learn French with FrenchPod101.com" },
+    { id: "UCnVc-IW8Q98qFmQcXla5FdQ", title: "Learn Italian with Lucrezia" },
+    { id: "UCsYMk_FCTGBxmwKFiCynFwg", title: "Deutsch f\xFCr Euch" },
+    { id: "UCsgBUobNGksxIKTagZayKEw", title: "Learn Korean with KoreanClass101.com" }
+  ],
+  fitness: [
+    { id: "UCFKE7WVJfvaHW5q283SxchA", title: "Yoga With Adriene" },
+    { id: "UCIJwWYOfsCfz6PjxbONYXSg", title: "blogilates" },
+    { id: "UCiP6wD_tYlYLYh3agzbByWQ", title: "FitnessBlender" },
+    { id: "UCA9k6Z3B9ywXmwKh-zpBwfw", title: "BodyFit By Amy" },
+    { id: "UCFYsO0t3zj0eJ_NcOlowTSA", title: "YogaEasy" },
+    { id: "UCH-81uaxCwAAaSgxRtxMkxg", title: "KinoYoga" }
+  ],
+  home: [
+    { id: "UCGozdt7Wbd15k7dWhvlmLUw", title: "Clean My Space" },
+    { id: "UCJA8OyDxRY-wm0ya2gtHOsw", title: "Do It On A Dime" },
+    { id: "UCifka0jPnc_CPKHHI3-iLFw", title: "Leigh Anne Wilkes" },
+    { id: "UCrG1zQvinoXCe5EZhl6dlKw", title: "Thrift Diving (Serena Appiah)" }
+  ],
+  health: [
+    { id: "UCKLz-9xkpPNjK26PqbjHn7Q", title: "Abbey Sharp" },
+    { id: "UCzBYOHyEEzlkRdDOSobbpvw", title: "Kati Morton" }
+  ],
+  islam: [{ id: "UC_KQKeg7kNrlvrIXPnpwgEA", title: "Dina Tokio" }],
+  garden: [{ id: "UC_kg1A_YPAa66hZWq7VPg7Q", title: "Garden Answer" }],
+  tech: [
+    { id: "UCey_c7U86mJGz1VJWH5CYPA", title: "iJustine" },
+    { id: "UCw-APg2HrgO8LkJ-gBpx6ww", title: "Katie Linendoll" }
+  ],
+  fashion: [
+    { id: "UC2QS1dw4h3Eu89rwSr7nMng", title: "AprilAthena7" },
+    { id: "UC84JcMcM9lObwWn6SNRo4cg", title: "Ruba Zai" },
+    { id: "UCLol1Zr34U_Cof3cmjLhzdw", title: "Haute Hijab" },
+    { id: "UCSU5dNvsiyAzRoTZZOgwDsw", title: "The Real Yaz (Yasemin K.)" }
+  ],
+  crafts: [
+    { id: "UC2QSX1z7lvF3bWXv6sK0UXw", title: "Professor Pincushion" },
+    { id: "UCGbxOeCBuGSsKvt4g9lEv3A", title: "Sea Lemon" },
+    { id: "UCWnhR7raxVFDHmDXqCIzuAw", title: "Missouri Star" },
+    { id: "UChrbwYMM4UKLvDDIPvS1-CQ", title: "BlueprintDIY" },
+    { id: "UCPnSaAAVVo0q1tfWY5S3j7g", title: "withwendy" },
+    { id: "UC545XVmRhNmi3UBJ7RYid9g", title: "Fat Quarter Shop" }
+  ],
+  science: [
+    { id: "UC7DdEm33SyaTDtWYGO2CwdA", title: "Physics Girl" },
+    { id: "UC9l5vIx87dym98rWTIh6Bdw", title: "ThePenguinProf" },
+    { id: "UCX6b17PVsYBQ0ip5gyeme-Q", title: "CrashCourse" }
+  ],
+  food: [
+    { id: "UCB9IPcQ_x8dO66s1Y9FZUDg", title: "Bigger Bolder Baking with Gemma Stafford" },
+    { id: "UCb75CvYbm5BXpbEkGqFKABw", title: "Manjula's Kitchen" }
+  ],
+  books: [{ id: "UCGeNhLPJHs8kJ9VfM35Okqg", title: "Hailey in Bookland" }],
+  family: [
+    { id: "UCMfXv2enRXepxG92VoxfrEg", title: "WhatsUpMoms" },
+    { id: "UCaICuB_dNMBliDawMmoYaaQ", title: "Janet Lansbury" }
+  ],
+  music: [{ id: "UCNLYWcjPSuSrKDOmySRPWWg", title: "Tori Kelly" }],
+  animals: [{ id: "UCXSCm3S2XZHLBz8kH0N5Heg", title: "Vet Ranch" }],
+  comedy: [{ id: "UCfm4y4rHF5HGrSr-qbvOwOg", title: "Lilly Singh" }]
+};
+
 var TASTE = {
   pullShare: 0.35,
   valueShare: 0.65,
@@ -3092,7 +3364,7 @@ async function refresh(lib2, key2, howMany, ask = yt, now = /* @__PURE__ */ new 
 ${v.snippet.description}
 ${(v.snippet.tags ?? []).join(" ")}
 ${v.snippet.channelTitle}`;
-      if (!v || !v.status.embeddable || v.status.privacyStatus !== "public" || mentionsWomen(words2)) {
+      if (!v || !v.status.embeddable || v.status.privacyStatus !== "public" || wrongWords(words2)) {
         fresh.set(s.id, null);
         continue;
       }
@@ -3122,7 +3394,7 @@ ${v.snippet.channelTitle}`;
 import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
 import path from "node:path";
 
-var LONG_CHANNELS = {
+var HIS_LONG = {
   UCG8AxMVa6eutIGxrdnDxWpQ: { title: "CG Geek", cat: "3d art" },
   UC64Z_7asrekIkc5h2v5tnHw: { title: "Greyscalegorilla", cat: "3d art" },
   UCfzlCWGWYyIQ0aLC5w48gBQ: { title: "sentdex", cat: "ai" },
@@ -3199,6 +3471,8 @@ var LONG_CHANNELS = {
   "UCK09g6gYGMvU-0x1VCF1hgA": { title: "Military History Visualized", cat: "true stories" },
   UCX7katl3DVmch4D7LSvqbVQ: { title: "Montemayor", cat: "true stories" }
 };
+var HER_LONG = {};
+var LONG_CHANNELS = HER ? HER_LONG : HIS_LONG;
 
 var DAY = 864e5;
 var CHANNELS_A_RUN = 100;
@@ -3208,7 +3482,7 @@ var DETAILS_AGAIN = 5 * DAY;
 function fits(v) {
   const s = v.snippet;
   const secs = seconds(v.contentDetails.duration);
-  return s.channelId in LONG_CHANNELS && v.status.embeddable && v.status.privacyStatus === "public" && s.liveBroadcastContent !== "live" && s.liveBroadcastContent !== "upcoming" && secs >= LONG.min && secs <= LONG.max && !leftOut({ ...s, id: v.id }) && !mentionsWomen(`${s.title}
+  return s.channelId in LONG_CHANNELS && v.status.embeddable && v.status.privacyStatus === "public" && s.liveBroadcastContent !== "live" && s.liveBroadcastContent !== "upcoming" && secs >= LONG.min && secs <= LONG.max && !leftOut({ ...s, id: v.id }) && !wrongWords(`${s.title}
 ${s.description}
 ${(s.tags ?? []).join(" ")}
 ${s.channelTitle}`);
@@ -3465,6 +3739,7 @@ function splitByChannel(shorts, channels, held = []) {
   for (const s of shorts) files.get(channelFile(n, s.channelId)).shorts.push(s);
   return { channels: n, files };
 }
+var ROBOT_LIST = `https://raw.githubusercontent.com/waikhomedward-blip/shorts-robot/${APP.data}/list/`;
 
 import path3 from "node:path";
 import { readFileSync as readFileSync3, writeFileSync as writeFileSync3, existsSync as existsSync3, mkdirSync, readdirSync, unlinkSync } from "node:fs";
@@ -3499,6 +3774,7 @@ function tiles(w, h) {
   return Array.from({ length: n }, (_, i) => h >= w ? { x: 0, y: Math.round(i * step), w, h: w } : { x: Math.round(i * step), y: 0, w: h, h });
 }
 var inside = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+var sureOf = (gender, probability, her = HER) => gender === "male" !== her ? probability : 1 - probability;
 function judge(persons, faces, rules = RULES) {
   const visible = faces.filter((f) => Math.min(f.box.w, f.box.h) >= rules.minFace);
   const ok = (f) => f.male >= rules.sureMale && f.age >= rules.minAge;
@@ -3551,6 +3827,25 @@ function countMen(persons, faces, rules = RULES) {
 }
 
 var WORK_W = 540;
+var HER_RULES = { ...RULES, sureMale: 0.5 };
+async function secondOpinion(modelsDir2) {
+  const model = await tf.loadGraphModel("file://" + path2.join(modelsDir2, "second", "faceres.json"));
+  return (tile, faces) => {
+    const [h, w] = tile.shape;
+    for (const f of faces) {
+      if (f.male < HER_RULES.sureMale) continue;
+      for (const size of [1.15, 1.45]) {
+        const man = tf.tidy(() => {
+          const r = Math.max(f.box.w, f.box.h) * size / 2;
+          const [cx, cy] = [f.box.x + f.box.w / 2, f.box.y + f.box.h / 2];
+          const crop = tf.image.cropAndResize(tile.expandDims(0).toFloat(), [[(cy - r) / h, (cx - r) / w, (cy + r) / h, (cx + r) / w]], [0], [224, 224]);
+          return model.execute(crop, "gender_pred/Sigmoid:0").dataSync()[0];
+        });
+        f.male = Math.min(f.male, Number.isFinite(man) ? 1 - man : 0);
+      }
+    }
+  };
+}
 function prepare(img) {
   return tf.tidy(() => {
     const [ih, iw] = img.shape;
@@ -3565,7 +3860,8 @@ function prepare(img) {
     return tf.image.resizeBilinear(pic, [Math.round(h * scale), Math.round(w * scale)]).clipByValue(0, 255).toInt();
   });
 }
-async function loadNodeChecker(modelsDir2, rules = RULES) {
+async function loadNodeChecker(modelsDir2, rules = HER ? HER_RULES : RULES) {
+  const second = HER ? await secondOpinion(modelsDir2) : null;
   const people2 = await cocoSsd.load({ base: "lite_mobilenet_v2", modelUrl: "file://" + path2.join(modelsDir2, "people-h", "model.json") });
   await faceapi.nets.ssdMobilenetv1.loadFromDisk(path2.join(modelsDir2, "face"));
   await faceapi.nets.ageGenderNet.loadFromDisk(path2.join(modelsDir2, "face"));
@@ -3580,9 +3876,10 @@ async function loadNodeChecker(modelsDir2, rules = RULES) {
         const found = await faceapi.detectAllFaces(tile, faceOpts).withAgeAndGender();
         const faces = found.map((f) => ({
           box: { x: f.detection.box.x, y: f.detection.box.y, w: f.detection.box.width, h: f.detection.box.height, score: f.detection.score },
-          male: f.gender === "male" ? f.genderProbability : 1 - f.genderProbability,
+          male: sureOf(f.gender, f.genderProbability),
           age: f.age
         }));
+        second?.(tile, faces);
         const one = { at: t, persons, faces };
         seen.push(one);
         if (hopeless(one, rules)) break;
@@ -3665,10 +3962,12 @@ if (!key) {
 }
 var minutes = Number(minutesArg ?? 40);
 var stopAt = Date.now() + minutes * 6e4;
+var STARTERS2 = HER ? HER_STARTERS : STARTERS;
 var KEEP = 6e4;
-setLimits({ approved: KEEP, rejected: 5e5, held: 4e3, searches: 70, units: 8e3 });
+var DAY2 = HER ? { searches: 24, units: 2200 } : { searches: 60, units: 6800 };
+setLimits({ approved: KEEP, rejected: 5e5, held: 4e3, ...DAY2 });
 var lib = existsSync3(statePath) ? { ...empty(), ...JSON.parse(readFileSync3(statePath, "utf8")) } : empty();
-setLimits({ searches: Math.min(70, (lib.quota.searches ?? 0) + Number(process.env.SEARCHES ?? 14)) });
+setLimits({ searches: Math.min(DAY2.searches, (lib.quota.searches ?? 0) + Number(process.env.SEARCHES ?? (HER ? 6 : 14))) });
 for (const id of lib.blockedChannels) if (lib.channels[id]) lib.channels[id] = { ...lib.channels[id], no: 0, fetchedAt: void 0 };
 var REMOVED2 = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...lib.approved.filter(leftOut).map((s) => s.id)]);
 lib = { ...lib, approved: lib.approved.filter((s) => !REMOVED2.has(s.id)), held: lib.held?.filter((s) => !leftOut(s)), rejected: [.../* @__PURE__ */ new Set([...lib.rejected, ...REMOVED2])] };
@@ -3677,16 +3976,16 @@ lib = spend(again.lib, again.units);
 console.log(`Asked again about ${again.asked}: ${again.dropped} gone or no longer fit.`);
 lib = prune({ ...lib, held: lib.held?.filter((s) => Date.now() - Date.parse(s.at) < 28 * 864e5), blockedChannels: [], liked: [], saved: [], history: [], likes: ROBOT_LIKES });
 var looked = lib.looked && new Set(lib.looked);
-addSearches(SEARCHES);
+if (!HER) addSearches(SEARCHES);
 var starters = /* @__PURE__ */ new Set();
-for (const [cat, list2] of Object.entries(STARTERS))
+for (const [cat, list2] of Object.entries(STARTERS2))
   for (const { id, title } of list2) {
     if (lib.blockedChannels.includes(id)) continue;
     starters.add(id);
     lib.channels[id] = { ...lib.channels[id] ?? { ok: 0, no: 0 }, title, cat };
   }
 var first = /* @__PURE__ */ new Set();
-for (const line of (process.env.MY_CHANNELS ?? "").split(/[\n,]+/)) {
+for (const line of (!HER && process.env.MY_CHANNELS || "").split(/[\n,]+/)) {
   const link = readChannelLink(line);
   if (!link) continue;
   try {

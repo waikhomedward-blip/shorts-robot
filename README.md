@@ -12,6 +12,7 @@ or picture is saved, and details are refreshed or dropped within 30 days, as You
 - `save.mjs`: a last look before saving, so a broken list never replaces a good one.
 - `long.json` on `data`: long videos. Only from channels looked at by eye, and only if the words, the cover and
   all three full-width stills pass.
-- `models`: the picture checkers. People: COCO-SSD (TensorFlow.js, Apache 2.0). Faces: face-api (MIT).
+- `find-her.yml`, `robot-her.mjs`, branch `data-her`: the same for a second app, which shows women and never men.
+- `models`: the picture checkers. People: COCO-SSD (TensorFlow.js, Apache 2.0). Faces: face-api (MIT) and, for the second app, faceres from Human (MIT).
 
 Nothing about anyone who uses the app is here: no likes, history or keys.
