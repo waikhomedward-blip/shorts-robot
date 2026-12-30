@@ -55,6 +55,145 @@ function proxy() {
   return out;
 }
 
+var REMOVED_BY_EYE = [
+  "INcjYnkSJRo",
+  "jx6FsoNN0Jg",
+  "3uiK8dsXTv0",
+  "vlO_jhw9ZXA",
+  "UwTEZIvRFTA",
+  "4LYlMqBXTJI",
+  "hgdwRFtREOg",
+  "pi1X_5QzxuA",
+  "k_S7ujCJzb8",
+  "wjju7-liSNw",
+  "1ecgRVdWEhk",
+  "ehv8Ee1q57k",
+  "b0KPJ1Vz39k",
+  "NRpOnmolN_U",
+  "q07R337MC60",
+  "HzXWJ00A7vI",
+  "zvXGaZpiMZM",
+  "ezTwunMcDQg",
+  "MlNaK7ba_Ng",
+  "lxLT9etGM_o",
+  "XUfH--zhMwk",
+  "36ff6jwgbVk",
+  "rC9G7hS3i0c",
+  "eh8o63bkJNM",
+  "VswARumei9w",
+  "cFbrZFdjxRY",
+  "S3VPCwgBjcI",
+  "Sm-qgupZ7IQ",
+  "pWthItJMlRE",
+  "al0wRclH8ho",
+  "KsY3X_SnYYU",
+  "AU_q-yZBEkI",
+  "kV7q38AJW0U",
+  "i5VCEIHjO_o",
+  "-fKBzwbn-7g",
+  "Z32-YKCxSHk",
+  "UOukFLEtV5U",
+  "jHNLz1kU9uI",
+  "b9UAWFhx0sg",
+  "-kwF6M4juiU",
+  "0mrGAND5R-c",
+  "28zjY4o6U9A",
+  "2knvAqJR3Qk",
+  "3DSkcmAEjH4",
+  "3mrb20ZOQyo",
+  "65yErRw04vk",
+  "6EU9OdhsIJo",
+  "6liSUYzp_j4",
+  "7Y6ohJJkzLc",
+  "8pFe3ByFERQ",
+  "ALFNnFtoxvs",
+  "ANSJSRbOdk8",
+  "Al1Ib8rS9-I",
+  "CaiR7l6sTTI",
+  "DLuVRzDnQrk",
+  "Df-JY97DWMY",
+  "DptPx8sY7Bg",
+  "F8nCADFpZWU",
+  "G0jzV4GWldU",
+  "GBxC7oJaG1c",
+  "GaS7891EKjA",
+  "HAXdXoomWHY",
+  "Hj8oocMGf9k",
+  "Hx0GuZiwnXs",
+  "IQSpWEA1BL4",
+  "J_Tw9sq_QjQ",
+  "JbwKBXmlIzQ",
+  "KD8p5KgKeQU",
+  "LSuwQ9sO5Ho",
+  "NZh8P7mbGY8",
+  "PlSlbU5MJHA",
+  "PzUTVPt57bw",
+  "QkRcZOCXnZM",
+  "TAgxiZboMRU",
+  "Tv67dbuC8Wg",
+  "VxpfQAy9JNE",
+  "WEuV6d26G3g",
+  "WOqNDXslXV0",
+  "WdOtxOmSFPA",
+  "Y9lJhLYFS3Y",
+  "YBIA3KHUdPs",
+  "YF-vn_00yPc",
+  "ZPjpFLGVCaU",
+  "ZSl33drPqqY",
+  "_iOimwXbqBY",
+  "aTmVZRlUuMc",
+  "aZkIoIrsVLc",
+  "bQ8tsgbCKD0",
+  "cilv7hHx4Fg",
+  "cp3NWCTb1xo",
+  "d4wBBN70PgA",
+  "esZifvwlyxs",
+  "fKJG-kNu44s",
+  "fZSF7gYG8gk",
+  "gNXgGgOyEUw",
+  "hWOQUuJSaOQ",
+  "im1TC_8ktT0",
+  "jtVBWzECMyg",
+  "kDbGf-LppYc",
+  "kQ8dd926Zcg",
+  "kS92_Gi1tVw",
+  "kuE4-zyoUNY",
+  "lB2-8vDgI5E",
+  "m0_4ITnHRHI",
+  "mqeDfQ9U4S0",
+  "muTYVC9Cgck",
+  "o0Eek-FccMY",
+  "p6htB_f3x4A",
+  "paMURA9I5Gg",
+  "q3N8Z8Bo_dw",
+  "qNQEn9L9ph8",
+  "rfe8IPhEv90",
+  "rt3lF7gVQaM",
+  "sNKPMqpRCcA",
+  "sSkc0GI-CK4",
+  "sUIG9n1Rk_w",
+  "tVM1AJDmYpU",
+  "u-54ByiSJBM",
+  "ucEyUTXbUw4",
+  "ueSordsPhAo",
+  "vQ3_xX8l1q4",
+  "xD4pNo3VbSI",
+  "yIG1i8p5Sds",
+  "ygSR0TssmRQ",
+  "8aFL57xEpHo"
+];
+var LONG_REMOVED = [
+  "xLftqtsiFBs",
+  "tcRxa6E1MUw",
+  "ECt0TAl41Zk",
+  "76KzONEV5gA",
+  "fxtnI407djY",
+  "s6w0tSg-msk",
+  "0ItWcNT2BWI",
+  "0GUTJQCeKBE"
+];
+var REMOVED = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...LONG_REMOVED]);
+
 var ENTERTAINING = {
   islam: [
     "quran recitation",
@@ -1889,7 +2028,7 @@ var WOMEN_SIGNS = /(女|她|妹|姐|娘|嫁|妻|少女|ガール|ギャル|ず�
 var LEFT_OUT = /south\s?park/i;
 var DRAWN_GIRLS = /* @__PURE__ */ new Set(["UCInT34AJQaNyQ1V1PTEpv7w", "UCLqCmbd6bgcLaBVz3aA-68A", "UCLU5i4WFiFGj3Q7GRAxSxLA", "UCvmmTtQCfB0aphHYItxR0gQ"]);
 var LEFT_OUT_CHANNELS = /* @__PURE__ */ new Set(["UCxE5vf1sXfaah0p20RO2jjw"]);
-var leftOut = (s) => LEFT_OUT.test(`${s.title}
+var leftOut = (s) => !!s.id && REMOVED.has(s.id) || LEFT_OUT.test(`${s.title}
 ${s.channelTitle}`) || !!s.channelId && (DRAWN_GIRLS.has(s.channelId) || LEFT_OUT_CHANNELS.has(s.channelId));
 function mentionsWomen(text) {
   return WOMEN_WORDS.test(text) || WOMEN_WORDS_OTHER.test(text) || WOMEN_SIGNS.test(text) || WOMEN_EMOJI.test(text);
@@ -2387,7 +2526,7 @@ async function findMore(start, key2, checker2, opts) {
       const s = v.snippet;
       const secs = seconds(v.contentDetails.duration);
       const ch = lib2.channels[s.channelId] ?? { ok: 0, no: 0 };
-      if (lib2.blockedChannels.includes(s.channelId) || leftOut(s) || !v.status.embeddable || v.status.privacyStatus !== "public" || s.liveBroadcastContent === "live" || secs > MAX_SECONDS || secs < 3)
+      if (lib2.blockedChannels.includes(s.channelId) || leftOut({ ...s, id: v.id }) || !v.status.embeddable || v.status.privacyStatus !== "public" || s.liveBroadcastContent === "live" || secs > MAX_SECONDS || secs < 3)
         return "no";
       if (opts.popular && !opts.channelId && !batch.trusted) {
         const views = Number(v.statistics?.viewCount ?? 0);
@@ -3058,16 +3197,6 @@ var LONG_CHANNELS = {
   "UCK09g6gYGMvU-0x1VCF1hgA": { title: "Military History Visualized", cat: "true stories" },
   UCX7katl3DVmch4D7LSvqbVQ: { title: "Montemayor", cat: "true stories" }
 };
-var LONG_REMOVED = [
-  "xLftqtsiFBs",
-  "tcRxa6E1MUw",
-  "ECt0TAl41Zk",
-  "76KzONEV5gA",
-  "fxtnI407djY",
-  "s6w0tSg-msk",
-  "0ItWcNT2BWI",
-  "0GUTJQCeKBE"
-];
 
 var DAY = 864e5;
 var CHANNELS_A_RUN = 100;
@@ -3077,7 +3206,7 @@ var DETAILS_AGAIN = 5 * DAY;
 function fits(v) {
   const s = v.snippet;
   const secs = seconds(v.contentDetails.duration);
-  return s.channelId in LONG_CHANNELS && v.status.embeddable && v.status.privacyStatus === "public" && s.liveBroadcastContent !== "live" && s.liveBroadcastContent !== "upcoming" && secs >= LONG.min && secs <= LONG.max && !leftOut(s) && !mentionsWomen(`${s.title}
+  return s.channelId in LONG_CHANNELS && v.status.embeddable && v.status.privacyStatus === "public" && s.liveBroadcastContent !== "live" && s.liveBroadcastContent !== "upcoming" && secs >= LONG.min && secs <= LONG.max && !leftOut({ ...s, id: v.id }) && !mentionsWomen(`${s.title}
 ${s.description}
 ${(s.tags ?? []).join(" ")}
 ${s.channelTitle}`);
@@ -3290,132 +3419,6 @@ var SEARCHES = {
   ],
   arabic: [["arabic word of the day"], ["arabic word animation"]]
 };
-var REMOVED_BY_EYE = [
-  "INcjYnkSJRo",
-  "jx6FsoNN0Jg",
-  "3uiK8dsXTv0",
-  "vlO_jhw9ZXA",
-  "UwTEZIvRFTA",
-  "4LYlMqBXTJI",
-  "hgdwRFtREOg",
-  "pi1X_5QzxuA",
-  "k_S7ujCJzb8",
-  "wjju7-liSNw",
-  "1ecgRVdWEhk",
-  "ehv8Ee1q57k",
-  "b0KPJ1Vz39k",
-  "NRpOnmolN_U",
-  "q07R337MC60",
-  "HzXWJ00A7vI",
-  "zvXGaZpiMZM",
-  "ezTwunMcDQg",
-  "MlNaK7ba_Ng",
-  "lxLT9etGM_o",
-  "XUfH--zhMwk",
-  "36ff6jwgbVk",
-  "rC9G7hS3i0c",
-  "eh8o63bkJNM",
-  "VswARumei9w",
-  "cFbrZFdjxRY",
-  "S3VPCwgBjcI",
-  "Sm-qgupZ7IQ",
-  "pWthItJMlRE",
-  "al0wRclH8ho",
-  "KsY3X_SnYYU",
-  "AU_q-yZBEkI",
-  "kV7q38AJW0U",
-  "i5VCEIHjO_o",
-  "-fKBzwbn-7g",
-  "Z32-YKCxSHk",
-  "UOukFLEtV5U",
-  "jHNLz1kU9uI",
-  "b9UAWFhx0sg",
-  "-kwF6M4juiU",
-  "0mrGAND5R-c",
-  "28zjY4o6U9A",
-  "2knvAqJR3Qk",
-  "3DSkcmAEjH4",
-  "3mrb20ZOQyo",
-  "65yErRw04vk",
-  "6EU9OdhsIJo",
-  "6liSUYzp_j4",
-  "7Y6ohJJkzLc",
-  "8pFe3ByFERQ",
-  "ALFNnFtoxvs",
-  "ANSJSRbOdk8",
-  "Al1Ib8rS9-I",
-  "CaiR7l6sTTI",
-  "DLuVRzDnQrk",
-  "Df-JY97DWMY",
-  "DptPx8sY7Bg",
-  "F8nCADFpZWU",
-  "G0jzV4GWldU",
-  "GBxC7oJaG1c",
-  "GaS7891EKjA",
-  "HAXdXoomWHY",
-  "Hj8oocMGf9k",
-  "Hx0GuZiwnXs",
-  "IQSpWEA1BL4",
-  "J_Tw9sq_QjQ",
-  "JbwKBXmlIzQ",
-  "KD8p5KgKeQU",
-  "LSuwQ9sO5Ho",
-  "NZh8P7mbGY8",
-  "PlSlbU5MJHA",
-  "PzUTVPt57bw",
-  "QkRcZOCXnZM",
-  "TAgxiZboMRU",
-  "Tv67dbuC8Wg",
-  "VxpfQAy9JNE",
-  "WEuV6d26G3g",
-  "WOqNDXslXV0",
-  "WdOtxOmSFPA",
-  "Y9lJhLYFS3Y",
-  "YBIA3KHUdPs",
-  "YF-vn_00yPc",
-  "ZPjpFLGVCaU",
-  "ZSl33drPqqY",
-  "_iOimwXbqBY",
-  "aTmVZRlUuMc",
-  "aZkIoIrsVLc",
-  "bQ8tsgbCKD0",
-  "cilv7hHx4Fg",
-  "cp3NWCTb1xo",
-  "d4wBBN70PgA",
-  "esZifvwlyxs",
-  "fKJG-kNu44s",
-  "fZSF7gYG8gk",
-  "gNXgGgOyEUw",
-  "hWOQUuJSaOQ",
-  "im1TC_8ktT0",
-  "jtVBWzECMyg",
-  "kDbGf-LppYc",
-  "kQ8dd926Zcg",
-  "kS92_Gi1tVw",
-  "kuE4-zyoUNY",
-  "lB2-8vDgI5E",
-  "m0_4ITnHRHI",
-  "mqeDfQ9U4S0",
-  "muTYVC9Cgck",
-  "o0Eek-FccMY",
-  "p6htB_f3x4A",
-  "paMURA9I5Gg",
-  "q3N8Z8Bo_dw",
-  "qNQEn9L9ph8",
-  "rfe8IPhEv90",
-  "rt3lF7gVQaM",
-  "sNKPMqpRCcA",
-  "sSkc0GI-CK4",
-  "sUIG9n1Rk_w",
-  "tVM1AJDmYpU",
-  "u-54ByiSJBM",
-  "ucEyUTXbUw4",
-  "ueSordsPhAo",
-  "vQ3_xX8l1q4",
-  "xD4pNo3VbSI",
-  "yIG1i8p5Sds",
-  "ygSR0TssmRQ"
-];
 
 var PER_FILE = 800;
 var filesFor = (n) => 2 ** Math.max(0, Math.ceil(Math.log2(n / PER_FILE || 1)));
@@ -3665,8 +3668,8 @@ setLimits({ approved: KEEP, rejected: 5e5, held: 4e3, searches: 70, units: 8e3 }
 var lib = existsSync3(statePath) ? { ...empty(), ...JSON.parse(readFileSync3(statePath, "utf8")) } : empty();
 setLimits({ searches: Math.min(70, (lib.quota.searches ?? 0) + Number(process.env.SEARCHES ?? 14)) });
 for (const id of lib.blockedChannels) if (lib.channels[id]) lib.channels[id] = { ...lib.channels[id], no: 0, fetchedAt: void 0 };
-var REMOVED = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...lib.approved.filter(leftOut).map((s) => s.id)]);
-lib = { ...lib, approved: lib.approved.filter((s) => !REMOVED.has(s.id)), rejected: [.../* @__PURE__ */ new Set([...lib.rejected, ...REMOVED])] };
+var REMOVED2 = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...lib.approved.filter(leftOut).map((s) => s.id)]);
+lib = { ...lib, approved: lib.approved.filter((s) => !REMOVED2.has(s.id)), rejected: [.../* @__PURE__ */ new Set([...lib.rejected, ...REMOVED2])] };
 var again = await refresh(lib, key, Math.max(300, Math.ceil(lib.approved.length / 40)));
 lib = spend(again.lib, again.units);
 console.log(`Asked again about ${again.asked}: ${again.dropped} gone or no longer fit.`);
