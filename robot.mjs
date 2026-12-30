@@ -2994,6 +2994,7 @@ var LONG_CHANNELS = {
   UCLXQalldcm6gMYMQfLMliww: { title: "James Shack", cat: "business" },
   "UC39PLqUmy-AKK5HGYYfwFYw": { title: "MeaningfulMoney", cat: "business" },
   UClsFdM0HzTdF1JYoraQ0aUw: { title: "Brick Experiment Channel", cat: "cars and machines" },
+  UC2gRQKQgI3CsrcnMuHPyYsQ: { title: "HumbleMechanic", cat: "cars and machines" },
   UCrf6f8hn5oy4alB2WXJCIqA: { title: "ScannerDanner", cat: "cars and machines" },
   UCEKt2bUDBoRUw3wpPpDOUaA: { title: "The Car Care Nut", cat: "cars and machines" },
   UC_SvYP0k05UKiJ_2ndB02IA: { title: "blackpenredpen", cat: "education" },
@@ -3002,28 +3003,41 @@ var LONG_CHANNELS = {
   UCtYLUTtgS3k1Fg4y5tAhLbw: { title: "StatQuest with Josh Starmer", cat: "education" },
   UCEWpbFLzoYGPfuWUMFPSaoA: { title: "The Organic Chemistry Tutor", cat: "education" },
   "UCpCSAcbqs-sjEVfk_hMfY9w": { title: "Zach Star", cat: "education" },
+  UCh3tzzP6n5b1EWcMUpiEhXg: { title: "KYLE.ENGINEERS", cat: "f1" },
+  "UCMcGFPjX2aQy31KYdEvT2-Q": { title: "Barbell Medicine", cat: "fitness" },
   "UC1CVzH-XVr3E-kTT6D8hhfg": { title: "FitnessFAQs", cat: "fitness" },
   UCk2xGMnRZPBGZk55qJaOE9w: { title: "House of Hypertrophy", cat: "fitness" },
   UCn5fhcGRrCvrmFibPbT6q1A: { title: "Brian Lagerstrom", cat: "food" },
   UCRIZtPl9nb9RiXc9btSTQNw: { title: "Food Wishes", cat: "food" },
+  UCR2_8uHyWcTSV6iIw6BN4rg: { title: "Lance Hedrick", cat: "food" },
   UCsaGKqPZnGp_7N80hcHySGQ: { title: "Tasting History with Max Miller", cat: "food" },
+  UCcl83sSKVJpPLylAvXYTM7Q: { title: "The Bread Code", cat: "food" },
   UCCDOQrpqLqKVcTCKzqarxLg: { title: "ChessNetwork", cat: "games" },
+  UC6hOVYvNn79Sl1Fc1vx2mYA: { title: "John Bartholomew", cat: "games" },
   "UCdp4_l1vPmpN-gDbUwhaRUQ": { title: "Branch Education", cat: "how it works" },
+  "UC3bosUr3WlKYm4sBaLs-Adw": { title: "CuriousMarc", cat: "how it works" },
   UCSksodwjNeOQ3Oywr1G4Nag: { title: "Engineezy", cat: "how it works" },
   "UCbsfyGlrjrKQC0gbzK0-EiA": { title: "Jared Owen", cat: "how it works" },
   "UCEgYhf84VjXDz-W7a9-rdCQ": { title: "Two Bit da Vinci", cat: "how it works" },
   "UCG-KntY7aVnIGXYEBQvmBAQ": { title: "Thomas Frank", cat: "ideas" },
   UCmTqZ28TaM7V_g7uJVuBAMw: { title: "AMAU", cat: "islam" },
   UCWsdcrre0WbCWML_PnuzoAg: { title: "assimalhakeem", cat: "islam" },
+  UClp09hPzrG7cIlbFAFo_00A: { title: "Karim AbuZaid", cat: "islam" },
+  UCHDFNoOk8WOXtHo8DIc8efQ: { title: "Mohammed Hijab", cat: "islam" },
   UCvv7gvo7ZtNd0FTUGNdKs1w: { title: "Omar Hisham Al Arabi", cat: "islam" },
   UCWtv88r5YDUY5yHCBUib0IA: { title: "QuranReflect", cat: "islam" },
   UC4KC9OS3dZZcoNhY__KFSog: { title: "Suhaib Webb", cat: "islam" },
+  "UCnFVLgJVA-dxmPkuKuJsiCA": { title: "Tarteel AI", cat: "islam" },
   "UClUa7-iHJNKEM2e_zWYSPQg": { title: "Yasir Qadhi", cat: "islam" },
+  UC0XNssyypOLiq4vVgXm9NtQ: { title: "Life in Jars?", cat: "nature" },
   UCivA7_KLKWo43tFcCkFvydw: { title: "Applied Science", cat: "science" },
   UCvFApMFo_AafXbHRyEJefjA: { title: "Extractions&Ire", cat: "science" },
   UCFhXFikryT4aFcLkLw2LBLA: { title: "NileRed", cat: "science" },
   "UC9lztld5qPi-6WZ9_QIVR6g": { title: "Parth G", cat: "science" },
+  UCIZ5ZOeiXYbmKTl_85ghNPw: { title: "Physics Explained", cat: "science" },
   "UCuR-ZdVJtF3muYhYUQ-he-Q": { title: "Coaches' Voice", cat: "soccer" },
+  UCO_gBdHekc74feh0bWqKJ1Q: { title: "Nebula Photos", cat: "space" },
+  UCWvq4kcdNI1r1jZKFw9TiUA: { title: "ScienceClic English", cat: "space" },
   UCosnWgi3eorc1klEQ8pIgJQ: { title: "Afrotechmods", cat: "tech" },
   UCu7_D0o48KbfhpEohoP7YSQ: { title: "Andreas Spiess", cat: "tech" },
   UCVhQ2NnY5Rskt6UjCUkJ_DA: { title: "ArjanCodes", cat: "tech" },
@@ -3042,6 +3056,7 @@ var LONG_CHANNELS = {
   UCUyeluBRhGPCW4rPe_UvBZQ: { title: "The PrimeTime", cat: "tech" },
   UCFbNIlppjAuEX4znoulh0Cw: { title: "Web Dev Simplified", cat: "tech" },
   "UCworsKCR-Sx6R6-BnIjS2MA": { title: "Clickspring", cat: "trades" },
+  UC7FkqjV8SU5I8FCHXQSQe9Q: { title: "ISHITANI FURNITURE", cat: "trades" },
   "UCXBNF-A7QlYT3tT-B9N4ElA": { title: "Jonathan Katz-Moses", cat: "trades" },
   UCckETVOT59aYw80B36aP9vw: { title: "MatthiasWandel", cat: "trades" },
   UCD80T1s2Za4K682CQDGwEKQ: { title: "Wristwatch Revival", cat: "trades" },
@@ -3055,11 +3070,14 @@ var LONG_REMOVED = [
   "ECt0TAl41Zk",
   "76KzONEV5gA",
   "fxtnI407djY",
-  "s6w0tSg-msk"
+  "s6w0tSg-msk",
+  "0ItWcNT2BWI",
+  "0GUTJQCeKBE"
 ];
 
 var DAY = 864e5;
 var CHANNELS_A_RUN = 100;
+var PLENTY = 100;
 var PICTURES_AGAIN = 7 * DAY;
 var DETAILS_AGAIN = 5 * DAY;
 function fits(v) {
@@ -3137,7 +3155,8 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     if (Date.now() > stopAt2) break;
     try {
       const c = state.channels[ch];
-      const pages = c?.page ? [void 0, c.page] : [void 0];
+      const ready = [...have.values()].filter((v) => v.channelId === ch).length;
+      const pages = c?.page && ready < PLENTY ? [void 0, c.page] : [void 0];
       for (const page of pages) {
         units++;
         const l = await ask(
