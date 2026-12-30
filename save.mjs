@@ -18,6 +18,7 @@ for (const k of ['liked', 'saved', 'history', 'disliked', 'following', 'seen']) 
 if (Object.keys(state.likes ?? {}).length || Object.keys(state.taste ?? {}).length) stop('nobody’s taste belongs here');
 if ([...state.approved, ...(state.held ?? [])].some((s) => s.description)) stop('descriptions aren’t kept');
 if (/AIza[\w-]{30}/.test(readFileSync(`${dir}/state.json`, 'utf8'))) stop('that looks like a key');
+if (existsSync(`${dir}/long-state.json`) && (read(`${dir}/long-state.json`).held ?? []).some((v) => v.description)) stop('descriptions aren’t kept');
 if (existsSync(`${dir}/long.json`)) {
   const { videos } = read(`${dir}/long.json`);
   if (!Array.isArray(videos) || videos.some((v) => !v.id || !v.channelId || v.description || !(v.secs > 180))) stop('something’s wrong with the long videos');

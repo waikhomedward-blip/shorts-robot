@@ -221,7 +221,7 @@ var HER_EASY = {
 };
 
 var HER = false ? typeof process !== "undefined" && process.env?.HER === "1" : false;
-var APP = HER ? { name: "Lilac", data: "data-her", check: "no-men", got: "A man got through", about: "no men or boys", words: "men", ok: "women are fine; a man or boy", long: false } : { name: "Shorts", data: "data", check: "no-women", got: "A woman got through", about: "no women or girls", words: "women", ok: "men are fine; a woman or girl", long: true };
+var APP = HER ? { name: "Lilac", data: "data-her", check: "no-men", got: "A man got through", about: "no men or boys", words: "men", ok: "women are fine; a man or boy", long: true } : { name: "Shorts", data: "data", check: "no-women", got: "A woman got through", about: "no women or girls", words: "women", ok: "men are fine; a woman or girl", long: true };
 
 var REMOVED_BY_EYE = [
   "INcjYnkSJRo",
@@ -360,7 +360,8 @@ var LONG_REMOVED = [
   "fxtnI407djY",
   "s6w0tSg-msk",
   "0ItWcNT2BWI",
-  "0GUTJQCeKBE"
+  "0GUTJQCeKBE",
+  "ZNBCHzGiAcU"
 ];
 var REMOVED = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...LONG_REMOVED]);
 
@@ -3404,7 +3405,6 @@ var HIS_LONG = {
   UCwpHKudUkP5tNgmMdexB3ow: { title: "Mentour Pilot", cat: "aviation" },
   "UCKS-DNHu6BYk9fxH-jCdV_g": { title: "Mini Air Crash Investigation", cat: "aviation" },
   UCuedf_fJVrOppky5gl3U6QQ: { title: "VASAviation", cat: "aviation" },
-  "UC39PLqUmy-AKK5HGYYfwFYw": { title: "MeaningfulMoney", cat: "business" },
   UClsFdM0HzTdF1JYoraQ0aUw: { title: "Brick Experiment Channel", cat: "cars and machines" },
   UC2gRQKQgI3CsrcnMuHPyYsQ: { title: "HumbleMechanic", cat: "cars and machines" },
   UCrf6f8hn5oy4alB2WXJCIqA: { title: "ScannerDanner", cat: "cars and machines" },
@@ -3500,6 +3500,7 @@ var LONG_CHANNELS = HER ? HER_LONG : HIS_LONG;
 var DAY = 864e5;
 var CHANNELS_A_RUN = 100;
 var PLENTY = 100;
+var PLENTY_BY_EYE = 40;
 var PICTURES_AGAIN = 7 * DAY;
 var DETAILS_AGAIN = 5 * DAY;
 function fits(v) {
@@ -3510,7 +3511,15 @@ ${s.description}
 ${(s.tags ?? []).join(" ")}
 ${s.channelTitle}`);
 }
-async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()) {
+var coverMark = async (id) => {
+  try {
+    const res = await fetch(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`, { method: "HEAD", signal: AbortSignal.timeout(2e4) });
+    return res.ok ? res.headers.get("etag") : null;
+  } catch {
+    return null;
+  }
+};
+async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now(), byEye = HER ? coverMark : null) {
   const listPath = path.join(dir, "long.json");
   const statePath2 = path.join(dir, "long-state.json");
   const read = (f, none) => existsSync2(f) ? { ...none, ...JSON.parse(readFileSync2(f, "utf8")) } : none;
@@ -3518,6 +3527,8 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
   const no = /* @__PURE__ */ new Set([...state.no, ...LONG_REMOVED]);
   const have = new Map(read(listPath, { videos: [] }).videos.map((v) => [v.id, v]));
   for (const v of have.values()) if (no.has(v.id) || !(v.channelId in LONG_CHANNELS)) have.delete(v.id);
+  const held = new Map((byEye ? state.held ?? [] : []).filter((v) => !no.has(v.id) && !have.has(v.id) && v.channelId in LONG_CHANNELS).map((v) => [v.id, v]));
+  const eye = byEye ? state.eye ?? {} : {};
   const was = have.size;
   let units = 0;
   const get = async (ids) => {
@@ -3540,35 +3551,52 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     const videos = [...have.values()];
     writeFileSync2(listPath, JSON.stringify({ v: 1, updated: (/* @__PURE__ */ new Date()).toISOString(), videos }));
     const seen = Object.fromEntries(Object.entries(state.seen).filter(([id]) => have.has(id)));
-    writeFileSync2(statePath2, JSON.stringify({ no: [...no].slice(-6e4), channels: state.channels, seen }));
+    writeFileSync2(
+      statePath2,
+      JSON.stringify({
+        no: [...no].slice(-6e4),
+        channels: state.channels,
+        seen,
+        ...byEye ? { held: [...held.values()], eye: Object.fromEntries(Object.entries(eye).filter(([id]) => have.has(id))) } : {}
+      })
+    );
   };
   const look = async (id) => {
     const r = await checker2.byId(`wide:${id}`);
-    return r.verdict === "ok" ? r.men : null;
+    return { ok: r.verdict === "ok", wait: !!byEye && (r.verdict === "maybe" || r.verdict === "unsure"), men: r.men };
   };
-  const old2 = [...have.values()].filter((v) => now - Date.parse(v.at) > DETAILS_AGAIN).slice(0, 300);
+  const old2 = [...have.values(), ...held.values()].filter((v) => now - Date.parse(v.at) > DETAILS_AGAIN).slice(0, 300);
   for (let i = 0; i < old2.length; i += 50) {
     const batch = old2.slice(i, i + 50);
     const items = new Map((await get(batch.map((v) => v.id))).map((v) => [v.id, v]));
     if (batch.length >= 10 && items.size < batch.length / 2) continue;
     for (const v of batch) {
       const x = items.get(v.id);
-      if (x && fits(x)) have.set(v.id, entry(x, v.men ?? 0));
+      if (x && fits(x)) (held.has(v.id) ? held : have).set(v.id, entry(x, v.men ?? 0));
       else {
         have.delete(v.id);
+        held.delete(v.id);
         if (x) no.add(v.id);
       }
     }
   }
   const again2 = [...have.keys()].filter((id) => now - Date.parse(state.seen[id] ?? "2000") > PICTURES_AGAIN).slice(0, 120);
-  const results = await Promise.all(again2.map(async (id) => [id, await look(id)]));
-  const failed = results.filter(([, men]) => men === null).length;
+  const results = await Promise.all(
+    again2.map(async (id) => {
+      if (!eye[id]) return [id, await look(id)];
+      const mark = await byEye(id);
+      return [id, mark === null ? null : { ok: mark === eye[id], wait: true, men: 1 }];
+    })
+  );
+  const failed = results.filter(([, r]) => r && !r.ok).length;
   if (failed <= Math.max(3, again2.length * 0.2))
-    for (const [id, men] of results) {
-      if (men !== null) state.seen[id] = new Date(now).toISOString();
+    for (const [id, r] of results) {
+      if (!r) continue;
+      if (r.ok) state.seen[id] = new Date(now).toISOString();
       else {
+        if (r.wait) held.set(id, have.get(id));
+        else no.add(id);
         have.delete(id);
-        no.add(id);
       }
     }
   save2();
@@ -3577,8 +3605,8 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     if (Date.now() > stopAt2) break;
     try {
       const c = state.channels[ch];
-      const ready = [...have.values()].filter((v) => v.channelId === ch).length;
-      const pages = c?.page && ready < PLENTY ? [void 0, c.page] : [void 0];
+      const ready = [...have.values(), ...held.values()].filter((v) => v.channelId === ch).length;
+      const pages = c?.page && ready < (byEye ? PLENTY_BY_EYE : PLENTY) ? [void 0, c.page] : [void 0];
       for (const page of pages) {
         units++;
         const l = await ask(
@@ -3587,15 +3615,16 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
           key2
         );
         if (!c || page) state.channels[ch] = { at: "", page: l.nextPageToken };
-        if (!c && !page && l.nextPageToken) pages.push(l.nextPageToken);
-        const ids = (l.items ?? []).map((i) => i.contentDetails.videoId).filter((id) => !have.has(id) && !no.has(id));
+        if (!c && !page && l.nextPageToken && !byEye) pages.push(l.nextPageToken);
+        const ids = (l.items ?? []).map((i) => i.contentDetails.videoId).filter((id) => !have.has(id) && !held.has(id) && !no.has(id));
         if (!ids.length) continue;
         await Promise.all(
           (await get(ids)).map(async (v) => {
             if (v.snippet.liveBroadcastContent === "live" || v.snippet.liveBroadcastContent === "upcoming") return;
-            const men = fits(v) ? await look(v.id) : null;
-            if (men === null) return void no.add(v.id);
-            have.set(v.id, entry(v, men));
+            const r = fits(v) ? await look(v.id) : null;
+            if (r?.wait) return void held.set(v.id, entry(v, r.men));
+            if (!r?.ok) return void no.add(v.id);
+            have.set(v.id, entry(v, r.men));
             state.seen[v.id] = new Date(now).toISOString();
           })
         );
@@ -3608,7 +3637,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     }
   }
   save2();
-  console.log(`Long videos: ${have.size} (was ${was}), ${units} lookups.`);
+  console.log(`Long videos: ${have.size} (was ${was}), ${units} lookups.${byEye ? ` Waiting for a look: ${held.size}.` : ""}`);
   return units;
 }
 
