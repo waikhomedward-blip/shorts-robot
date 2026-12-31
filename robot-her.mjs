@@ -3313,6 +3313,7 @@ var TASTE = {
   namedChannelLift: 0.1,
   perKind: 4,
   atMost: { arabic: 2 },
+  speakArabic: ["UCwttCEi9Fq1DgTd5Anil6rQ"],
   hollowPerPage: 1,
   hollowPull: 0.3,
   jitter: 0.15,
@@ -3474,7 +3475,6 @@ var HIS_LONG = {
 var HER_LONG = {
   UCz71kJLcrKwBVh_adAatZqA: { title: "Beautybyjosiek", cat: "beauty" },
   UCtC8m_F7jX2fGOQ3_nomg4g: { title: "Emily Noel", cat: "beauty" },
-  UCGeNhLPJHs8kJ9VfM35Okqg: { title: "Hailey in Bookland", cat: "books" },
   UC0j4LSwYeD63QCQXO_UdlDA: { title: "Hooked by Robin", cat: "crafts" },
   UCGyRmKb_SCqVcSqzYhiD2lw: { title: "Made to Sew", cat: "crafts" },
   UC2QSX1z7lvF3bWXv6sK0UXw: { title: "Professor Pincushion", cat: "crafts" },
@@ -3488,11 +3488,8 @@ var HER_LONG = {
   UCX32D3gKXENrhOXdZjWWtMA: { title: "Yoga with Kassandra", cat: "fitness" },
   UCuM9fe_QPFMTJT3uQmoNMFg: { title: "fitbymik", cat: "fitness" },
   UCB7wvgp4HUBe5TD10jIgxDg: { title: "jessicasmithtv", cat: "fitness" },
-  UCB9IPcQ_x8dO66s1Y9FZUDg: { title: "Bigger Bolder Baking with Gemma Stafford", cat: "food" },
   "UCEVvfZJn01tjP-DXiSStThQ": { title: "Cakes by MK", cat: "food" },
   "UCifka0jPnc_CPKHHI3-iLFw": { title: "Leigh Anne Wilkes", cat: "food" },
-  UCb75CvYbm5BXpbEkGqFKABw: { title: "Manjula's Kitchen", cat: "food" },
-  UCrRiVfHqBIIvSgKmgnSY66g: { title: "mmmEnglish", cat: "languages" },
   UCLol1Zr34U_Cof3cmjLhzdw: { title: "Haute Hijab", cat: "modest fashion" }
 };
 var LONG_CHANNELS = HER ? HER_LONG : HIS_LONG;
