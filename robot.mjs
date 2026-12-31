@@ -350,7 +350,13 @@ var REMOVED_BY_EYE = [
   "ygSR0TssmRQ",
   "8aFL57xEpHo",
   "QYxyY24IxmE",
-  "QMLAh0YCSKI"
+  "QMLAh0YCSKI",
+  "8jzKtnAED_U",
+  "XAqEMgcBz88",
+  "F9NR80sbdlw",
+  "R1HOTGzOCrs",
+  "-hieTFRR7DY",
+  "mMCpM0ar5so"
 ];
 var LONG_REMOVED = [
   "xLftqtsiFBs",
@@ -2197,6 +2203,7 @@ var WORDS = ["screen", "serve", "signed", "slow", "species", "speech", "traffic"
 
 var WOMEN_WORDS = /\b(woman|women|womens|girl|girls|gal|gals|lady|ladies|she|shes|her|hers|herself|wife|wifey|girlfriend|gf|mom|moms|mum|mother|mommy|momma|mama|sister|sis|daughter|queen|princess|bride|bridal|makeup|bikini|swimsuit|lingerie|model|models|modeling|dance|dancer|dancing|twerk|actress|female|females|aunt|auntie|grandma|granny|grandmother|miss|mrs|ms|beauty|nails|manicure|hairstyle|outfit|dress|dresses|fashion|yoga|kiss|kissing|couple|couples|crush|dating|wedding|pregnant|pregnancy|baby girl|ballerina|cheerleader|waifu|cosplay|vlog|vlogger|influencer|reaction|prank|tiktok)\b/i;
 var WOMEN_EMOJI = /[\u{1F469}\u{1F467}\u{1F475}\u{1F478}\u{1F470}\u{1F930}\u{1F931}\u{1F483}\u{1F485}\u{1F484}\u{1F457}\u{1F459}\u{1F460}\u{1F461}\u{1F462}\u{1F45B}\u{1F45C}\u{2640}\u{1F46F}\u{1F46D}\u{1F46B}\u{1F48F}\u{1F491}]/u;
+var DRAWN_NAMES = /\b(pomni|ragatha|kissy missy|mommy long legs|inside out ?2|hatsune|miku|harley quinn|catwoman|black widow|scarlet witch|supergirl|she-?hulk|spider-?gwen|lara croft|bayonetta|d\.va|elsa|moana|rapunzel|cinderella|snow white|tinkerbell|barbie|sailor moon|nezuko|mikasa|makima|hermione|m3gan|marge simpson|lisa simpson|dora the explorer)\b/i;
 var WOMEN_WORDS_OTHER = /\b(vtuber|vtubers|mujer|mujeres|chica|chicas|niña|niñas|señora|novia|esposa|mulher|mulheres|menina|meninas|garota|garotas|femme|femmes|fille|filles|frau|frauen|mädchen|freundin|donna|donne|ragazza|ragazze|kadın|kız|wanita|cewek|perempuan|babae|dalaga)\b/i;
 var WOMEN_SIGNS = /(女|她|妹|姐|娘|嫁|妻|少女|ガール|ギャル|ずんだもん|여자|소녀|언니|누나|아내|여친|लड़की|महिला|औरत|बहन|فتاة|امرأة|بنت|نساء|девушк|женщин|девочк)/u;
 var LEFT_OUT = /south\s?park/i;
@@ -2207,7 +2214,7 @@ var leftOut = (s) => !!s.id && REMOVED.has(s.id) || LEFT_OUT.test(`${s.title}
 ${s.channelTitle}`) || ALCOHOL.test(`${s.title}
 ${s.channelTitle}`) || !!s.channelId && (DRAWN_GIRLS.has(s.channelId) || LEFT_OUT_CHANNELS.has(s.channelId));
 function mentionsWomen(text) {
-  return WOMEN_WORDS.test(text) || WOMEN_WORDS_OTHER.test(text) || WOMEN_SIGNS.test(text) || WOMEN_EMOJI.test(text);
+  return WOMEN_WORDS.test(text) || DRAWN_NAMES.test(text) || WOMEN_WORDS_OTHER.test(text) || WOMEN_SIGNS.test(text) || WOMEN_EMOJI.test(text);
 }
 var wrongWords = HER ? mentionsMen : mentionsWomen;
 var MAX_SECONDS = 180;
@@ -3523,7 +3530,25 @@ var HER_LONG = {
   UCEYTvzdLrD1bx1NTOO4nwpA: { title: "makoccino", cat: "crafts" },
   UCXJYTIbOnPhWHdqJX5oK_Hw: { title: "Dana K White", cat: "home" },
   "UCnVc-IW8Q98qFmQcXla5FdQ": { title: "Learn Italian with Lucrezia", cat: "languages" },
-  UCLol1Zr34U_Cof3cmjLhzdw: { title: "Haute Hijab", cat: "modest fashion" }
+  UCLol1Zr34U_Cof3cmjLhzdw: { title: "Haute Hijab", cat: "modest fashion" },
+  "UCzapwS5Y5Tknpb-u1xKJLkQ": { title: "Karen Rice Art", cat: "art" },
+  UCO2ddab0DHeQIt07F_1X28g: { title: "Diane Antone Studio", cat: "art" },
+  "UCYAB7hh1ohA8-iX54EpMdeA": { title: "Moriah Elizabeth", cat: "art" },
+  UCRjGbWm25MaUd3VLuJpPtYg: { title: "Betsy Begonia", cat: "garden" },
+  UCARXOI1UlItgIevoI5jZViQ: { title: "CaliKim Garden & Home", cat: "garden" },
+  UC9yudInUYzMh9H4gJs4DrHg: { title: "Butterfly Spanish", cat: "languages" },
+  UCz4tgANd4yy8Oe0iXCdSWfA: { title: "English with Lucy", cat: "languages" },
+  UCZwegPHTG4gvnR0WLzaq5OQ: { title: "Learn German with Anja", cat: "languages" },
+  UCx1Zr8zUKUHUtHEVq09b5vg: { title: "Jannah Institute by Dr Sh Haifaa Younis", cat: "islam" },
+  UC_ldgDzMaFzAEHEnIjSlWoA: { title: "Clutterbug", cat: "home" },
+  UCyAB2uAJo6nMKjUWVWF8FAQ: { title: "AtHomeWithNikki", cat: "home" },
+  UCFghPtzFcmyDiID1ASMA4Dg: { title: "Lisa Eldridge", cat: "beauty" },
+  "UCU9rHRAeSzi--j1jkXQ47RA": { title: "HotandFlashy", cat: "beauty" },
+  UCi7ZB7TRZ92Fy0Iol1s5K2g: { title: "Sewing Therapy", cat: "crafts" },
+  UCAaLvz5xOyGDQ5Kun16D7zw: { title: "Jennifer Maker", cat: "crafts" },
+  UC9VpEj8jMMps0841IniCJog: { title: "Wool Needles Hands", cat: "crafts" },
+  UCGjzo70gPpPNWrrCsH3fNWQ: { title: "Miss Mustard Seed", cat: "crafts" },
+  UCkuJY1dJ6SCWxPcAVvdVpPg: { title: "MADE Everyday", cat: "crafts" }
 };
 var LONG_CHANNELS = HER ? HER_LONG : HIS_LONG;
 
