@@ -361,7 +361,8 @@ var LONG_REMOVED = [
   "s6w0tSg-msk",
   "0ItWcNT2BWI",
   "0GUTJQCeKBE",
-  "ZNBCHzGiAcU"
+  "ZNBCHzGiAcU",
+  "5jhqiapJN5E"
 ];
 var REMOVED = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...LONG_REMOVED]);
 
@@ -2199,7 +2200,7 @@ var WOMEN_EMOJI = /[\u{1F469}\u{1F467}\u{1F475}\u{1F478}\u{1F470}\u{1F930}\u{1F9
 var WOMEN_WORDS_OTHER = /\b(vtuber|vtubers|mujer|mujeres|chica|chicas|niña|niñas|señora|novia|esposa|mulher|mulheres|menina|meninas|garota|garotas|femme|femmes|fille|filles|frau|frauen|mädchen|freundin|donna|donne|ragazza|ragazze|kadın|kız|wanita|cewek|perempuan|babae|dalaga)\b/i;
 var WOMEN_SIGNS = /(女|她|妹|姐|娘|嫁|妻|少女|ガール|ギャル|ずんだもん|여자|소녀|언니|누나|아내|여친|लड़की|महिला|औरत|बहन|فتاة|امرأة|بنت|نساء|девушк|женщин|девочк)/u;
 var LEFT_OUT = /south\s?park/i;
-var ALCOHOL = /\b(alcohol(ic|ics|ism)?|beers?|wines?|winery|whisk(e)?ys?|vodka|rum|tequila|mezcal|bourbon|champagne|prosecco|cognac|liquors?|liqueurs?|booze|brewery|bartenders?|moonshine|mojitos?|sangria|drunk|hangover|sober|(?<!(shrimp|prawn|fruit) )cocktails?)\b/i;
+var ALCOHOL = /\b(alcohol(ic|ics|ism)?|beers?|wines?|winery|whisk(e)?ys?|vodka|rum|tequila|mezcal|bourbon|champagne|prosecco|cognac|liquors?|liqueurs?|booze|brewery|bartenders?|moonshine|mojitos?|sangria|drunk(s|en|ards?)?|hangovers?|hungover|sober|boozy|tipsy|(?<!cotton )gin|martinis?|negronis?|margaritas?|daiquiris?|pi[nñ]a coladas?|vermouth|absinthe|aperol|brandy|soju|makgeolli|toddy|kykeon|hard ciders?|irish coffee|merlot|cabernet|chardonnay|pinot noir|budweiser|heineken|hennessy|winemak(er|ers|ing)|vineyards?|sommeliers?|mixolog(y|ist|ists)|distiller(y|ies)|cervezas?|cervejas?|vinos?|(?<!(shrimp|prawn|fruit) )cocktails?)\b/i;
 var DRAWN_GIRLS = /* @__PURE__ */ new Set(["UCInT34AJQaNyQ1V1PTEpv7w", "UCLqCmbd6bgcLaBVz3aA-68A", "UCLU5i4WFiFGj3Q7GRAxSxLA", "UCvmmTtQCfB0aphHYItxR0gQ"]);
 var LEFT_OUT_CHANNELS = /* @__PURE__ */ new Set(["UCxE5vf1sXfaah0p20RO2jjw", "UCUseCJIxUbK_WIn0sUvBZVg"]);
 var leftOut = (s) => !!s.id && REMOVED.has(s.id) || LEFT_OUT.test(`${s.title}
@@ -2533,6 +2534,7 @@ async function checkPictures(id, checker2, info, stills = STILLS) {
 }
 var GIVE_UP_AFTER = 15;
 var PER_CHANNEL = 6;
+var ENOUGH_UNREAD = 400;
 async function findMore(start, key2, checker2, opts) {
   let lib2 = start;
   const now = opts.now ?? (() => /* @__PURE__ */ new Date());
@@ -2577,6 +2579,11 @@ async function findMore(start, key2, checker2, opts) {
   const channelBatch = async (channelId, take) => {
     const c = lib2.channels[channelId] ?? { ok: 0, no: 0 };
     lib2 = { ...lib2, channels: { ...lib2.channels, [channelId]: { ...c, fetchedAt: now().toISOString() } } };
+    const left = opts.unread?.get(channelId)?.filter((id) => !known.has(id)) ?? [];
+    if (left.length) {
+      opts.unread.set(channelId, left.slice(take));
+      return { ids: left.slice(0, take), cat: c.cat ?? "random", trusted: channelId };
+    }
     const playlist = (prefix2) => yt(
       "playlistItems",
       { part: "contentDetails", playlistId: prefix2 + channelId.slice(2), maxResults: "50" },
@@ -2593,8 +2600,14 @@ async function findMore(start, key2, checker2, opts) {
       throw e;
     });
     const all = res.items.map((i) => i.contentDetails.videoId);
-    const pages = Math.min(20, (opts.channelPages ?? 1) * (people2().often(channelId) || c.more ? 3 : 1) * (c.more && c.ok + c.no > 400 ? 2 : 1));
+    const faces = people2();
+    const often = faces.often(channelId);
+    const pages = Math.min(20, (opts.channelPages ?? 1) * (often || c.more && !faces.short ? 3 : 1) * (c.more && often && c.ok + c.no > 400 ? 2 : 1));
+    const finished = !!opts.unread && !!c.fetchedAt && !c.more;
+    const unseen = () => all.filter((id) => !known.has(id)).length;
     for (let page = 1; page < pages && res.nextPageToken && unitsLeft(lib2, now()) >= 2; page++) {
+      if (finished && res.items.every((i) => known.has(i.contentDetails.videoId))) break;
+      if (opts.unread && unseen() >= ENOUGH_UNREAD) break;
       lib2 = spend(lib2, 1, now());
       res = await yt(
         "playlistItems",
@@ -2605,12 +2618,19 @@ async function findMore(start, key2, checker2, opts) {
     }
     const ids = all.filter((id) => !known.has(id));
     if (opts.channelPages)
-      lib2 = { ...lib2, channels: { ...lib2.channels, [channelId]: { ...lib2.channels[channelId], more: ids.length > take || !!res.nextPageToken || void 0 } } };
+      lib2 = {
+        ...lib2,
+        channels: {
+          ...lib2.channels,
+          [channelId]: { ...lib2.channels[channelId], more: ids.length > take || !!res.nextPageToken && !finished && (!opts.unread || ids.length > 0) || void 0 }
+        }
+      };
     if (opts.first?.has(channelId) && ids.length > take) lib2 = { ...lib2, channels: { ...lib2.channels, [channelId]: { ...lib2.channels[channelId], fetchedAt: void 0 } } };
     for (let i = ids.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [ids[i], ids[j]] = [ids[j], ids[i]];
     }
+    opts.unread?.set(channelId, ids.slice(take));
     return { ids: ids.slice(0, take), cat: c.cat ?? "random", trusted: channelId };
   };
   const passesEnough = (c) => c.ok >= c.no || !!opts.balance && !!lib2.likes?.[c.cat ?? ""] && c.ok * 6 >= c.no;
@@ -2623,14 +2643,15 @@ async function findMore(start, key2, checker2, opts) {
     const oneDay = now().getTime() - 24 * 36e5;
     const faces = people2();
     const weekly = (c) => !!opts.lookedAt && c.ok >= 5 && !!c.fetchedAt && Date.parse(c.fetchedAt) < now().getTime() - 7 * 24 * 36e5;
+    const shows = (id, c) => !!opts.unread && faces.often(id) && c.ok >= 3 && c.ok * 40 >= c.no;
     const due = Object.entries(lib2.channels).filter(
-      ([id, c]) => (weekly(c) || lib2.following.includes(id) || c.ok >= (opts.trustAfter ?? 2) && passesEnough(c) && (c.skip ?? 0) <= (c.done ?? 0) + 2 || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id) && (!c.fetchedAt || Date.parse(c.fetchedAt) < (faces.often(id) || opts.first?.has(id) ? oneDay : threeDays))
+      ([id, c]) => (weekly(c) || lib2.following.includes(id) || c.ok >= (opts.trustAfter ?? 2) && (passesEnough(c) || shows(id, c)) && (c.skip ?? 0) <= (c.done ?? 0) + 2 || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id) && (!c.fetchedAt || Date.parse(c.fetchedAt) < (faces.often(id) || opts.first?.has(id) ? oneDay : threeDays))
     );
     const asked = due.find(([id]) => opts.first?.has(id));
     if (asked && unitsLeft(lib2, now()) >= 6) return channelBatch(asked[0], Math.min(50, opts.perChannel ?? 50));
     const canSearch = searches < maxSearches && searchesLeft(lib2, now()) > 0 && unitsLeft(lib2, now()) >= 2;
     const trusted = due.length || canSearch || !opts.channelPages ? due : Object.entries(lib2.channels).filter(
-      ([id, c]) => c.more && !tired2.has(id) && c.ok >= 1 && (passesEnough(c) || c.ok >= 5) && !lib2.blockedChannels.includes(id) && !full(id)
+      ([id, c]) => c.more && !tired2.has(id) && c.ok >= 1 && (passesEnough(c) || shows(id, c) || c.ok >= 5) && !lib2.blockedChannels.includes(id) && !full(id)
     );
     const useTrusted = trusted.length > 0 && (!canSearch || Math.random() < (faces.short ? 0.7 : opts.trustedShare ?? 0.35));
     if (useTrusted && unitsLeft(lib2, now()) >= 2) {
@@ -2695,6 +2716,7 @@ async function findMore(start, key2, checker2, opts) {
     const info = await yt("videos", { part: "snippet,contentDetails,status,statistics", id: batch.ids.slice(0, 50).join(",") }, key2);
     let failsInARow = 0;
     let passedHere = 0;
+    const patience = opts.unread && batch.trusted && people2().often(batch.trusted) ? 35 : 15;
     const queue = mix(info.items.map((x) => ({ id: x.id, channelId: x.snippet.channelId, channelTitle: "", title: "", at: "" }))).map(
       (q) => info.items.find((x) => x.id === q.id)
     );
@@ -2726,7 +2748,7 @@ ${s.channelTitle}`)) return "words";
         failedCats.push(batch.cat);
         break;
       }
-      if (opts.people && batch.trusted && !opts.first?.has(batch.trusted) && failsInARow >= 15 && passedHere === 0) {
+      if (opts.people && batch.trusted && !opts.first?.has(batch.trusted) && failsInARow >= patience && passedHere === 0) {
         tired2.add(batch.trusted);
         break;
       }
@@ -3493,14 +3515,12 @@ var HER_LONG = {
   UCaRak5TaHSILxHvwxWcLzkw: { title: "Sugar Spun Run", cat: "food" },
   UCFjd060Z3nTHv0UyO8M43mQ: { title: "Joy of Baking", cat: "food" },
   UCYidQwKhM3WTDKpT8pwfJzw: { title: "Downshiftology", cat: "food" },
-  UCq2E1mIwUKMWzCA4liA_XGQ: { title: "Pick Up Limes", cat: "food" },
   UCHXR2PMLlJoYMALAnVNp7jQ: { title: "Feelgoodfoodie", cat: "food" },
   UC8gFadPgK2r1ndqLI04Xvvw: { title: "Maangchi", cat: "food" },
   UCXSCbnLpg23d7WU5bIOAsBg: { title: "Sally's Baking Recipes", cat: "food" },
   UCrXrGdqxJZ0QVjnL1hVci8A: { title: "Swasthi's Recipes", cat: "food" },
   UCuLQ97B7KhgxP7aqynTyB_w: { title: "ShowMeTheCurry.com", cat: "food" },
   UCEYTvzdLrD1bx1NTOO4nwpA: { title: "makoccino", cat: "crafts" },
-  UCkO8yHEMmbvuw9Dgmuvwhsw: { title: "TL Yarn Crafts", cat: "crafts" },
   UCXJYTIbOnPhWHdqJX5oK_Hw: { title: "Dana K White", cat: "home" },
   "UCnVc-IW8Q98qFmQcXla5FdQ": { title: "Learn Italian with Lucrezia", cat: "languages" },
   UCLol1Zr34U_Cof3cmjLhzdw: { title: "Haute Hijab", cat: "modest fashion" }
@@ -4113,6 +4133,7 @@ var started = Date.now();
 var checked = 0;
 var idle = 0;
 var tired = /* @__PURE__ */ new Set();
+var unread = /* @__PURE__ */ new Map();
 while (Date.now() < stopAt && canFind(lib)) {
   const was = `${lib.approved.length} ${lib.quota.units} ${lib.quota.searches}`;
   const ctl = new AbortController();
@@ -4131,6 +4152,7 @@ while (Date.now() < stopAt && canFind(lib)) {
       starters,
       first,
       tired,
+      unread,
       trustAfter: 1,
       maxSearches: 4,
       onProgress: (p) => checked = Math.max(checked, p.checked)
