@@ -3490,6 +3490,19 @@ var HER_LONG = {
   UCB7wvgp4HUBe5TD10jIgxDg: { title: "jessicasmithtv", cat: "fitness" },
   "UCEVvfZJn01tjP-DXiSStThQ": { title: "Cakes by MK", cat: "food", says: "wedding" },
   "UCifka0jPnc_CPKHHI3-iLFw": { title: "Leigh Anne Wilkes", cat: "food", says: "husband" },
+  UCaRak5TaHSILxHvwxWcLzkw: { title: "Sugar Spun Run", cat: "food" },
+  UCFjd060Z3nTHv0UyO8M43mQ: { title: "Joy of Baking", cat: "food" },
+  UCYidQwKhM3WTDKpT8pwfJzw: { title: "Downshiftology", cat: "food" },
+  UCq2E1mIwUKMWzCA4liA_XGQ: { title: "Pick Up Limes", cat: "food" },
+  UCHXR2PMLlJoYMALAnVNp7jQ: { title: "Feelgoodfoodie", cat: "food" },
+  UC8gFadPgK2r1ndqLI04Xvvw: { title: "Maangchi", cat: "food" },
+  UCXSCbnLpg23d7WU5bIOAsBg: { title: "Sally's Baking Recipes", cat: "food" },
+  UCrXrGdqxJZ0QVjnL1hVci8A: { title: "Swasthi's Recipes", cat: "food" },
+  UCuLQ97B7KhgxP7aqynTyB_w: { title: "ShowMeTheCurry.com", cat: "food" },
+  UCEYTvzdLrD1bx1NTOO4nwpA: { title: "makoccino", cat: "crafts" },
+  UCkO8yHEMmbvuw9Dgmuvwhsw: { title: "TL Yarn Crafts", cat: "crafts" },
+  UCXJYTIbOnPhWHdqJX5oK_Hw: { title: "Dana K White", cat: "home" },
+  "UCnVc-IW8Q98qFmQcXla5FdQ": { title: "Learn Italian with Lucrezia", cat: "languages" },
   UCLol1Zr34U_Cof3cmjLhzdw: { title: "Haute Hijab", cat: "modest fashion" }
 };
 var LONG_CHANNELS = HER ? HER_LONG : HIS_LONG;
@@ -3562,7 +3575,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
   };
   const look = async (id) => {
     const r = await checker2.byId(`wide:${id}`);
-    return { ok: r.verdict === "ok", wait: !!byEye && (r.verdict === "maybe" || r.verdict === "unsure"), men: r.men };
+    return { ok: r.verdict === "ok", wait: !!byEye && r.verdict !== "female", men: r.men };
   };
   const old2 = [...have.values(), ...held.values()].filter((v) => now - Date.parse(v.at) > DETAILS_AGAIN).slice(0, 300);
   for (let i = 0; i < old2.length; i += 50) {
@@ -3621,7 +3634,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
           (await get(ids)).map(async (v) => {
             if (v.snippet.liveBroadcastContent === "live" || v.snippet.liveBroadcastContent === "upcoming") return;
             const r = fits(v) ? await look(v.id) : null;
-            if (r?.wait || r?.ok && byEye && LONG_CHANNELS[v.snippet.channelId]?.says) return void held.set(v.id, entry(v, r.men));
+            if (r?.wait) return void held.set(v.id, entry(v, r.men));
             if (!r?.ok) return void no.add(v.id);
             have.set(v.id, entry(v, r.men));
             state.seen[v.id] = new Date(now).toISOString();
