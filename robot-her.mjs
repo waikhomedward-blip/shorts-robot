@@ -3488,8 +3488,8 @@ var HER_LONG = {
   UCX32D3gKXENrhOXdZjWWtMA: { title: "Yoga with Kassandra", cat: "fitness" },
   UCuM9fe_QPFMTJT3uQmoNMFg: { title: "fitbymik", cat: "fitness" },
   UCB7wvgp4HUBe5TD10jIgxDg: { title: "jessicasmithtv", cat: "fitness" },
-  "UCEVvfZJn01tjP-DXiSStThQ": { title: "Cakes by MK", cat: "food" },
-  "UCifka0jPnc_CPKHHI3-iLFw": { title: "Leigh Anne Wilkes", cat: "food" },
+  "UCEVvfZJn01tjP-DXiSStThQ": { title: "Cakes by MK", cat: "food", says: "wedding" },
+  "UCifka0jPnc_CPKHHI3-iLFw": { title: "Leigh Anne Wilkes", cat: "food", says: "husband" },
   UCLol1Zr34U_Cof3cmjLhzdw: { title: "Haute Hijab", cat: "modest fashion" }
 };
 var LONG_CHANNELS = HER ? HER_LONG : HIS_LONG;
@@ -3500,11 +3500,13 @@ var PLENTY = 100;
 var PLENTY_BY_EYE = 40;
 var PICTURES_AGAIN = 7 * DAY;
 var DETAILS_AGAIN = 5 * DAY;
-function fits(v) {
+function fits(v, channels = LONG_CHANNELS) {
   const s = v.snippet;
+  const says = channels[s.channelId]?.says;
+  const description = says ? s.description.replace(new RegExp(`\\b${says}\\b`, "gi"), "") : s.description;
   const secs = seconds(v.contentDetails.duration);
-  return s.channelId in LONG_CHANNELS && v.status.embeddable && v.status.privacyStatus === "public" && s.liveBroadcastContent !== "live" && s.liveBroadcastContent !== "upcoming" && secs >= LONG.min && secs <= LONG.max && !leftOut({ ...s, id: v.id }) && !wrongWords(`${s.title}
-${s.description}
+  return s.channelId in channels && v.status.embeddable && v.status.privacyStatus === "public" && s.liveBroadcastContent !== "live" && s.liveBroadcastContent !== "upcoming" && secs >= LONG.min && secs <= LONG.max && !leftOut({ ...s, id: v.id }) && !wrongWords(`${s.title}
+${description}
 ${(s.tags ?? []).join(" ")}
 ${s.channelTitle}`);
 }
@@ -3619,7 +3621,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
           (await get(ids)).map(async (v) => {
             if (v.snippet.liveBroadcastContent === "live" || v.snippet.liveBroadcastContent === "upcoming") return;
             const r = fits(v) ? await look(v.id) : null;
-            if (r?.wait) return void held.set(v.id, entry(v, r.men));
+            if (r?.wait || r?.ok && byEye && LONG_CHANNELS[v.snippet.channelId]?.says) return void held.set(v.id, entry(v, r.men));
             if (!r?.ok) return void no.add(v.id);
             have.set(v.id, entry(v, r.men));
             state.seen[v.id] = new Date(now).toISOString();
