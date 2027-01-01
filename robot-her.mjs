@@ -3628,7 +3628,7 @@ var HIS_LONG = {
 };
 var HER_LONG = {
   UCz71kJLcrKwBVh_adAatZqA: { title: "Beautybyjosiek", cat: "beauty" },
-  UCtC8m_F7jX2fGOQ3_nomg4g: { title: "Emily Noel", cat: "beauty" },
+  UCtC8m_F7jX2fGOQ3_nomg4g: { title: "Emily Noel", cat: "beauty", says: "nude|kiss" },
   UC0j4LSwYeD63QCQXO_UdlDA: { title: "Hooked by Robin", cat: "crafts" },
   UCGyRmKb_SCqVcSqzYhiD2lw: { title: "Made to Sew", cat: "crafts" },
   UC2QSX1z7lvF3bWXv6sK0UXw: { title: "Professor Pincushion", cat: "crafts" },
@@ -3657,7 +3657,7 @@ var HER_LONG = {
   "UCnVc-IW8Q98qFmQcXla5FdQ": { title: "Learn Italian with Lucrezia", cat: "languages" },
   UCLol1Zr34U_Cof3cmjLhzdw: { title: "Haute Hijab", cat: "modest fashion" },
   "UCzapwS5Y5Tknpb-u1xKJLkQ": { title: "Karen Rice Art", cat: "art" },
-  UCO2ddab0DHeQIt07F_1X28g: { title: "Diane Antone Studio", cat: "art" },
+  UCO2ddab0DHeQIt07F_1X28g: { title: "Diane Antone Studio", cat: "art", says: "mr maeyama an email he" },
   "UCYAB7hh1ohA8-iX54EpMdeA": { title: "Moriah Elizabeth", cat: "art" },
   UCRjGbWm25MaUd3VLuJpPtYg: { title: "Betsy Begonia", cat: "garden" },
   UCARXOI1UlItgIevoI5jZViQ: { title: "CaliKim Garden & Home", cat: "garden" },
@@ -3668,7 +3668,7 @@ var HER_LONG = {
   UC_ldgDzMaFzAEHEnIjSlWoA: { title: "Clutterbug", cat: "home" },
   UCyAB2uAJo6nMKjUWVWF8FAQ: { title: "AtHomeWithNikki", cat: "home" },
   UCFghPtzFcmyDiID1ASMA4Dg: { title: "Lisa Eldridge", cat: "beauty" },
-  "UCU9rHRAeSzi--j1jkXQ47RA": { title: "HotandFlashy", cat: "beauty" },
+  "UCU9rHRAeSzi--j1jkXQ47RA": { title: "HotandFlashy", cat: "beauty", says: "nude" },
   UCi7ZB7TRZ92Fy0Iol1s5K2g: { title: "Sewing Therapy", cat: "crafts" },
   UCAaLvz5xOyGDQ5Kun16D7zw: { title: "Jennifer Maker", cat: "crafts" },
   UC9VpEj8jMMps0841IniCJog: { title: "Wool Needles Hands", cat: "crafts" },
@@ -3687,7 +3687,7 @@ var DETAILS_AGAIN = 5 * DAY;
 function fits(v, channels = LONG_CHANNELS) {
   const s = v.snippet;
   const says = channels[s.channelId]?.says;
-  const description = says ? s.description.replace(new RegExp(`\\b${says}\\b`, "gi"), "") : s.description;
+  const description = says ? s.description.replace(new RegExp(`\\b(?:${says})\\b`, "gi"), "") : s.description;
   const secs = seconds(v.contentDetails.duration);
   return s.channelId in channels && v.status.embeddable && v.status.privacyStatus === "public" && s.liveBroadcastContent !== "live" && s.liveBroadcastContent !== "upcoming" && secs >= LONG.min && secs <= LONG.max && !leftOut({ ...s, id: v.id }) && !wrongWords(`${s.title}
 ${description}
@@ -3700,8 +3700,13 @@ function whyNot(v) {
   if (secs < LONG.min || secs > LONG.max) return "length";
   if (wrongWords(s.title)) return "title";
   const tag = (s.tags ?? []).find(wrongWords);
-  return tag ? `tag "${tag}"` : "description or other";
+  if (tag) return `tag "${tag}"`;
+  if (!v.status.embeddable || v.status.privacyStatus !== "public") return "can't be shown in another app";
+  const line = s.description.split("\n").find(wrongWords);
+  return line ? `description "${line.split(/[\s"“”()]+/).find(wrongWords) ?? "several words"}"` : "other";
 }
+var SAID = { "UCEVvfZJn01tjP-DXiSStThQ": "wedding", "UCifka0jPnc_CPKHHI3-iLFw": "husband" };
+var onlyWords = (v, channels, before2) => fits(v, channels) && !fits(v, { [v.snippet.channelId]: { ...channels[v.snippet.channelId], says: before2 || void 0 } });
 var coverMark = async (id) => {
   try {
     const res = await fetch(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`, { method: "HEAD", signal: AbortSignal.timeout(2e4) });
@@ -3805,6 +3810,13 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
         state.tops[ch] = r.top;
       }
       const top = state.tops[ch];
+      const says = LONG_CHANNELS[ch].says ?? "";
+      const before2 = c?.says ?? SAID[ch] ?? "";
+      if (c && byEye && before2 !== says) {
+        c.redo ??= before2;
+        c.says = says;
+        top.done = 0;
+      }
       const ours = [...have.values(), ...held.values()].filter((v) => v.channelId === ch);
       const waiting = ours.filter((v) => held.has(v.id)).length;
       const room = !byEye || waiting < PLENTY_BY_EYE && held.size < WAITING;
@@ -3814,7 +3826,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
         if (room && top.done < top.ids.length) pages.unshift({ top: top.ids.slice(top.done, top.done + 50) });
       } else if (c?.page && room && ours.length < (byEye ? PLENTY_BY_EYE : PLENTY)) pages.push({ page: c.page });
       for (const { page, top: hits } of pages) {
-        let ids = hits?.filter(isNew) ?? [];
+        let ids = hits?.filter((id) => isNew(id) || c?.redo !== void 0 && no.has(id) && !have.has(id) && !held.has(id) && !LONG_REMOVED.includes(id)) ?? [];
         if (!hits) {
           units++;
           const l = await ask(
@@ -3822,21 +3834,21 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
             { part: "contentDetails", playlistId: "UULF" + ch.slice(2), maxResults: "50", ...page ? { pageToken: page } : {} },
             key2
           );
-          if (!c || page) state.channels[ch] = { at: "", page: l.nextPageToken };
+          if (!c || page) state.channels[ch] = { ...c, at: "", page: l.nextPageToken, ...c ? {} : { says: LONG_CHANNELS[ch].says } };
           if (!c && !page && !top.ids.length && l.nextPageToken && !byEye) pages.push({ page: l.nextPageToken });
           const fresh = now - OUTLIER.freshDays * DAY;
           ids = (l.items ?? []).filter((i) => !top.ids.length || !(Date.parse(i.contentDetails.videoPublishedAt ?? "") < fresh)).map((i) => i.contentDetails.videoId).filter(isNew);
         }
-        const read3 = ids.length ? await get(ids) : [];
+        const read3 = (ids.length ? await get(ids) : []).filter((v) => !no.has(v.id) || onlyWords(v, LONG_CHANNELS, c?.redo ?? ""));
         const found = hits ? read3.filter((v) => Number(v.statistics?.viewCount ?? 0) >= OUTLIER.views) : read3;
-        if (hits) top.done += 50;
+        if (hits && (top.done += 50) >= top.ids.length) delete c?.redo;
         if (!found.length) continue;
         const out = {};
         await Promise.all(
           found.map(async (v) => {
             if (v.snippet.liveBroadcastContent === "live" || v.snippet.liveBroadcastContent === "upcoming") return;
             const r = fits(v) ? await look(v.id) : null;
-            if (r?.wait) return void held.set(v.id, entry(v, r.men));
+            if (r?.wait) return void (no.delete(v.id), held.set(v.id, entry(v, r.men)));
             if (!r?.ok) {
               const why = r ? "pictures" : whyNot(v);
               out[why] = (out[why] ?? 0) + 1;
