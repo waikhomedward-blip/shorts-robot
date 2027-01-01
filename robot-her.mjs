@@ -368,7 +368,8 @@ var LONG_REMOVED = [
   "0ItWcNT2BWI",
   "0GUTJQCeKBE",
   "ZNBCHzGiAcU",
-  "5jhqiapJN5E"
+  "5jhqiapJN5E",
+  "ftxc2uWLCbs"
 ];
 var REMOVED = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...LONG_REMOVED]);
 
