@@ -374,39 +374,48 @@ var LONG_REMOVED = [
 var REMOVED = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...LONG_REMOVED]);
 
 var OUTLIER = {
-  times: 3,
+  oneIn: 10,
+  most: 200,
+  atLeast: 30,
   views: 1e4,
-  freshDays: 30
+  freshDays: 30,
+  againDays: 14
 };
-var middle = (views) => [...views].sort((a, b) => a - b)[Math.floor((views.length - 1) / 2)] ?? 0;
-var isOutlier = (s) => (s.x ?? 0) >= OUTLIER.times && (s.views ?? 0) >= OUTLIER.views;
-var beats = (views, normal) => normal > 0 && views >= normal * OUTLIER.times && views >= OUTLIER.views;
-function withTimes(list2, norms = {}) {
-  const own = /* @__PURE__ */ new Map();
-  for (const s of list2) if (s.views && !norms[s.channelId]) own.set(s.channelId, [...own.get(s.channelId) ?? [], s.views]);
-  const guess = new Map([...own].filter(([, v]) => v.length >= 8).map(([id, v]) => [id, middle(v)]));
+var isOutlier = (s) => !!s.hit;
+var stale = (t, now = Date.now()) => !t || now - Date.parse(t.at) > OUTLIER.againDays * 864e5;
+function withHits(list2, tops = {}) {
+  const hits = new Set(Object.values(tops).flatMap((t) => t.ids));
+  const rest = /* @__PURE__ */ new Map();
+  for (const s of list2) if (s.views && !tops[s.channelId]?.ids.length) rest.set(s.channelId, [...rest.get(s.channelId) ?? [], s]);
+  for (const l of rest.values()) if (l.length >= 8) for (const s of l.sort((a, b) => b.views - a.views).slice(0, Math.floor(l.length / 4))) hits.add(s.id);
   return list2.map((s) => {
-    const normal = norms[s.channelId]?.[0] ?? guess.get(s.channelId) ?? 0;
-    const { x: _old, ...rest } = s;
-    return normal > 0 && s.views ? { ...rest, x: Math.round(s.views / normal * 10) / 10 } : rest;
+    const { hit: _old, x: _older, ...bare } = s;
+    return hits.has(s.id) && (s.views ?? 0) >= OUTLIER.views ? { ...bare, hit: 1 } : bare;
   });
 }
-async function measure(channelId, prefix, key2, ask, now = Date.now()) {
-  const at = new Date(now).toISOString();
-  const l = await ask(
-    "playlistItems",
-    { part: "contentDetails", playlistId: prefix + channelId.slice(2), maxResults: "50" },
-    key2
-  );
-  const all = l.items ?? [];
-  const settled = all.filter((i) => !(Date.parse(i.contentDetails.videoPublishedAt ?? "") > now - 7 * 864e5));
-  const use = settled.length >= 8 ? settled : all;
-  if (use.length < 5) return { norm: [0, at], units: 1 };
-  const v = await ask("videos", { part: "statistics", id: use.map((i) => i.contentDetails.videoId).join(",") }, key2);
-  const views = (v.items ?? []).flatMap((x) => x.statistics?.viewCount ? [Number(x.statistics.viewCount)] : []);
-  return { norm: [views.length >= 5 ? middle(views) : 0, at], units: 2 };
+async function readTop(channelId, kind, key2, ask, now = Date.now()) {
+  const [all, popular] = kind === "shorts" ? ["UUSH", "UUPS"] : ["UULF", "UULP"];
+  const page = (prefix, maxResults, pageToken) => ask("playlistItems", { part: "contentDetails", playlistId: prefix + channelId.slice(2), maxResults: String(maxResults), ...pageToken ? { pageToken } : {} }, key2);
+  const top = { at: new Date(now).toISOString(), ids: [], done: 0 };
+  let units = 1;
+  try {
+    const total = (await page(all, 1)).pageInfo?.totalResults ?? 0;
+    if (total < OUTLIER.atLeast) return { top, units };
+    const want = Math.min(OUTLIER.most, Math.floor(total / OUTLIER.oneIn));
+    let next;
+    do {
+      units++;
+      const l = await page(popular, 50, next);
+      top.ids.push(...(l.items ?? []).map((i) => i.contentDetails.videoId));
+      next = l.nextPageToken;
+    } while (next && top.ids.length < want);
+    top.ids = [...new Set(top.ids)].slice(0, want);
+  } catch (e) {
+    if (e.reason !== "other") throw e;
+    top.ids = [];
+  }
+  return { top, units };
 }
-var stale = (n, now = Date.now()) => !n || now - Date.parse(n[1]) > 14 * 864e5;
 
 var HIS = {
   islam: [
@@ -2595,45 +2604,31 @@ async function findMore(start, key2, checker2, opts) {
   for (const x of lib2.approved) perChannel.set(x.channelId, (perChannel.get(x.channelId) ?? 0) + 1);
   const outliersOf = /* @__PURE__ */ new Map();
   if (opts.outliers) {
-    for (const x of lib2.approved) if (beats(x.views ?? 0, lib2.norms?.[x.channelId]?.[0] ?? 0)) outliersOf.set(x.channelId, (outliersOf.get(x.channelId) ?? 0) + 1);
+    const hits = new Set(Object.values(lib2.tops ?? {}).flatMap((t) => t.ids));
+    for (const x of lib2.approved) if (hits.has(x.id)) outliersOf.set(x.channelId, (outliersOf.get(x.channelId) ?? 0) + 1);
   }
   const full = (id, top = false) => {
     if (!opts.balance) return false;
     if (opts.lookedAt && !opts.first?.has(id) && !opts.lookedAt(id) && (waiting.get(id) ?? 0) >= 5 && !showsMen.has(id)) return true;
     return ((top ? outliersOf : perChannel).get(id) ?? 0) >= Math.max(40, lib2.approved.length * 0.03);
   };
-  const know = async (channelId) => {
-    if (stale(lib2.norms?.[channelId], now().getTime())) {
-      const m = await measure(channelId, "UUSH", key2, yt, now().getTime()).catch((e) => {
-        if (e instanceof YouTubeError && e.reason === "other") return { norm: [0, now().toISOString()], units: 1 };
-        throw e;
-      });
-      lib2 = spend({ ...lib2, norms: { ...lib2.norms, [channelId]: m.norm } }, m.units, now());
+  const topOf = async (channelId) => {
+    if (stale(lib2.tops?.[channelId], now().getTime())) {
+      const r = await readTop(channelId, "shorts", key2, yt, now().getTime());
+      lib2 = spend({ ...lib2, tops: { ...lib2.tops, [channelId]: r.top } }, r.units, now());
     }
+    return lib2.tops[channelId];
   };
+  const checkedTo = (channelId, done) => lib2 = { ...lib2, tops: { ...lib2.tops, [channelId]: { ...lib2.tops[channelId], done } } };
   const topBatch = async (channelId) => {
-    const channel = () => lib2.channels[channelId] ?? { ok: 0, no: 0 };
-    const set = (top) => lib2 = { ...lib2, channels: { ...lib2.channels, [channelId]: { ...channel(), top } } };
-    const cat = channel().cat ?? "random";
-    await know(channelId);
-    for (let page = 0; page < 4 && lib2.norms[channelId][0] > 0 && unitsLeft(lib2, now()) >= 2; page++) {
-      const from = channel().top?.page;
-      lib2 = spend(lib2, 1, now());
-      const res = await yt(
-        "playlistItems",
-        { part: "contentDetails", playlistId: "UUPS" + channelId.slice(2), maxResults: "50", ...from ? { pageToken: from } : {} },
-        key2
-      ).catch((e) => {
-        if (e instanceof YouTubeError && e.reason === "other") return { items: [], nextPageToken: void 0 };
-        throw e;
-      });
-      const ids = (res.items ?? []).map((i) => i.contentDetails.videoId).filter((id) => !known.has(id));
-      if (ids.length) return { ids, cat, trusted: channelId, top: { next: res.nextPageToken } };
-      if (!res.nextPageToken) break;
-      set({ page: res.nextPageToken });
+    const cat = lib2.channels[channelId]?.cat ?? "random";
+    const t = await topOf(channelId);
+    for (let at = t.done; at < t.ids.length; at += 50) {
+      const ids = t.ids.slice(at, at + 50).filter((id) => !known.has(id));
+      if (ids.length) return { ids, cat, trusted: channelId, top: at + 50 };
     }
-    set({ done: now().toISOString() });
-    return { ids: [], cat, trusted: channelId, top: {} };
+    checkedTo(channelId, t.ids.length);
+    return { ids: [], cat, trusted: channelId, top: t.ids.length };
   };
   const people2 = () => {
     const shown = /* @__PURE__ */ new Map();
@@ -2669,7 +2664,7 @@ async function findMore(start, key2, checker2, opts) {
       { part: "contentDetails", playlistId: prefix2 + channelId.slice(2), maxResults: "50" },
       key2
     );
-    if (opts.outliers) await know(channelId);
+    if (opts.outliers) await topOf(channelId);
     lib2 = spend(lib2, 1, now());
     let prefix = "UUSH";
     let res = await playlist(prefix).catch((e) => {
@@ -2680,7 +2675,7 @@ async function findMore(start, key2, checker2, opts) {
       }
       throw e;
     });
-    const onlyNew = !!opts.outliers && (lib2.norms?.[channelId]?.[0] ?? 0) > 0 && !opts.first?.has(channelId);
+    const onlyNew = !!opts.outliers && (lib2.tops?.[channelId]?.ids.length ?? 0) > 0 && !opts.first?.has(channelId);
     const fresh = now().getTime() - OUTLIER.freshDays * 24 * 36e5;
     const all = res.items.filter((i) => !onlyNew || !(Date.parse(i.contentDetails.videoPublishedAt ?? "") < fresh)).map((i) => i.contentDetails.videoId);
     const faces = people2();
@@ -2734,9 +2729,8 @@ async function findMore(start, key2, checker2, opts) {
     if (asked && unitsLeft(lib2, now()) >= 6) return channelBatch(asked[0], Math.min(50, opts.perChannel ?? 50));
     const canSearch = searches < maxSearches && searchesLeft(lib2, now()) > 0 && unitsLeft(lib2, now()) >= 2;
     if (opts.outliers && unitsLeft(lib2, now()) >= 6 && Math.random() < 0.8) {
-      const month = now().getTime() - 30 * 24 * 36e5;
       const tops = Object.entries(lib2.channels).filter(
-        ([id, c]) => !tired2.has(`top ${id}`) && !(c.top?.done && Date.parse(c.top.done) > month) && (c.ok >= (opts.trustAfter ?? 2) && (passesEnough(c) || shows(id, c) || c.ok >= 5) || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id, true)
+        ([id, c]) => !tired2.has(`top ${id}`) && (stale(lib2.tops?.[id], now().getTime()) || lib2.tops[id].done < lib2.tops[id].ids.length) && (c.ok >= (opts.trustAfter ?? 2) && (passesEnough(c) || shows(id, c) || c.ok >= 5) || opts.starters?.has(id)) && !lib2.blockedChannels.includes(id) && !full(id, true)
       );
       if (tops.length) {
         const needs = /* @__PURE__ */ new Map();
@@ -2832,7 +2826,7 @@ async function findMore(start, key2, checker2, opts) {
 ${s.description}
 ${(s.tags ?? []).join(" ")}
 ${s.channelTitle}`)) return "words";
-      if (batch.top && !beats(Number(v.statistics?.viewCount ?? 0), lib2.norms?.[s.channelId]?.[0] ?? 0)) return "later";
+      if (batch.top && Number(v.statistics?.viewCount ?? 0) < OUTLIER.views) return "later";
       return null;
     };
     for (const [at, v] of queue.entries()) {
@@ -2929,12 +2923,7 @@ ${s.channelTitle}`)) return "words";
       opts.onProgress?.({ checked: checked2, approved: approvedNow });
       opts.onApproved?.(lib2, short);
     }
-    if (batch.top && batch.trusted && whole) {
-      const normal = lib2.norms?.[batch.trusted]?.[0] ?? 0;
-      const ended = info.items.some((v) => !beats(Number(v.statistics?.viewCount ?? 0), normal));
-      const top = batch.top.next && !ended ? { page: batch.top.next } : { done: now().toISOString() };
-      lib2 = { ...lib2, channels: { ...lib2.channels, [batch.trusted]: { ...lib2.channels[batch.trusted], top } } };
-    }
+    if (batch.top && batch.trusted && whole) checkedTo(batch.trusted, batch.top);
   }
   return lib2;
 }
@@ -3693,6 +3682,8 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
   const statePath2 = path.join(dir, "long-state.json");
   const read = (f, none) => existsSync2(f) ? { ...none, ...JSON.parse(readFileSync2(f, "utf8")) } : none;
   const state = read(statePath2, { no: [], channels: {}, seen: {} });
+  for (const c of Object.values(state.channels)) delete c.top;
+  state.tops = Object.fromEntries(Object.entries(state.tops ?? {}).filter(([, t]) => now - Date.parse(t.at) < 29 * DAY));
   const no = /* @__PURE__ */ new Set([...state.no, ...LONG_REMOVED]);
   const have = new Map(read(listPath, { videos: [] }).videos.map((v) => [v.id, v]));
   for (const v of have.values()) if (no.has(v.id) || !(v.channelId in LONG_CHANNELS)) have.delete(v.id);
@@ -3717,7 +3708,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     men
   });
   const save2 = () => {
-    const videos = withTimes([...have.values()], state.norms);
+    const videos = withHits([...have.values()], state.tops);
     writeFileSync2(listPath, JSON.stringify({ v: 1, updated: (/* @__PURE__ */ new Date()).toISOString(), videos }));
     const seen = Object.fromEntries(Object.entries(state.seen).filter(([id]) => have.has(id)));
     writeFileSync2(
@@ -3725,7 +3716,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
       JSON.stringify({
         no: [...no].slice(-6e4),
         channels: state.channels,
-        norms: state.norms,
+        tops: state.tops,
         seen,
         ...byEye ? { held: [...held.values()], eye: Object.fromEntries(Object.entries(eye).filter(([id]) => have.has(id))) } : {}
       })
@@ -3775,44 +3766,37 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     if (Date.now() > stopAt2) break;
     try {
       const c = state.channels[ch];
-      if (stale(state.norms?.[ch], now)) {
-        const m = await measure(ch, "UULF", key2, ask, now);
-        units += m.units;
-        state.norms = { ...state.norms, [ch]: m.norm };
+      if (stale(state.tops[ch], now)) {
+        const r = await readTop(ch, "long", key2, ask, now);
+        units += r.units;
+        state.tops[ch] = r.top;
       }
-      const normal = state.norms[ch][0];
+      const top = state.tops[ch];
       const ours = [...have.values(), ...held.values()].filter((v) => v.channelId === ch);
       const waiting = ours.filter((v) => held.has(v.id)).length;
       const room = !byEye || waiting < PLENTY_BY_EYE && held.size < WAITING;
+      const isNew = (id) => !have.has(id) && !held.has(id) && !no.has(id);
       const pages = [{}];
-      const top = c?.top;
-      if (normal > 0) {
-        const again3 = !!top?.done && now - Date.parse(top.done) > 30 * DAY;
-        if (room && (!top?.done || again3) && withTimes(ours, state.norms).filter(isOutlier).length < PLENTY) pages.unshift({ page: top?.page, top: true });
+      if (top.ids.length) {
+        if (room && top.done < top.ids.length) pages.unshift({ top: top.ids.slice(top.done, top.done + 50) });
       } else if (c?.page && room && ours.length < (byEye ? PLENTY_BY_EYE : PLENTY)) pages.push({ page: c.page });
-      for (const { page, top: top2 } of pages) {
-        units++;
-        const l = await ask(
-          "playlistItems",
-          { part: "contentDetails", playlistId: (top2 ? "UULP" : "UULF") + ch.slice(2), maxResults: "50", ...page ? { pageToken: page } : {} },
-          key2
-        ).catch((e) => {
-          if (top2 && e.reason === "other") return { items: [], nextPageToken: void 0 };
-          throw e;
-        });
-        if (!top2 && (!c || page)) state.channels[ch] = { ...state.channels[ch], at: state.channels[ch]?.at ?? "", page: l.nextPageToken };
-        if (!top2 && !c && !page && normal === 0 && l.nextPageToken && !byEye) pages.push({ page: l.nextPageToken });
-        const fresh = now - OUTLIER.freshDays * DAY;
-        const ids = (l.items ?? []).filter((i) => top2 || normal === 0 || !(Date.parse(i.contentDetails.videoPublishedAt ?? "") < fresh)).map((i) => i.contentDetails.videoId).filter((id) => !have.has(id) && !held.has(id) && !no.has(id));
+      for (const { page, top: hits } of pages) {
+        let ids = hits?.filter(isNew) ?? [];
+        if (!hits) {
+          units++;
+          const l = await ask(
+            "playlistItems",
+            { part: "contentDetails", playlistId: "UULF" + ch.slice(2), maxResults: "50", ...page ? { pageToken: page } : {} },
+            key2
+          );
+          if (!c || page) state.channels[ch] = { at: "", page: l.nextPageToken };
+          if (!c && !page && !top.ids.length && l.nextPageToken && !byEye) pages.push({ page: l.nextPageToken });
+          const fresh = now - OUTLIER.freshDays * DAY;
+          ids = (l.items ?? []).filter((i) => !top.ids.length || !(Date.parse(i.contentDetails.videoPublishedAt ?? "") < fresh)).map((i) => i.contentDetails.videoId).filter(isNew);
+        }
         const read2 = ids.length ? await get(ids) : [];
-        const views = (v) => Number(v.statistics?.viewCount ?? 0);
-        const found = top2 ? read2.filter((v) => beats(views(v), normal)) : read2;
-        if (top2)
-          state.channels[ch] = {
-            ...state.channels[ch],
-            at: state.channels[ch]?.at ?? "",
-            top: l.nextPageToken && found.length === read2.length ? { page: l.nextPageToken } : { done: new Date(now).toISOString() }
-          };
+        const found = hits ? read2.filter((v) => Number(v.statistics?.viewCount ?? 0) >= OUTLIER.views) : read2;
+        if (hits) top.done += 50;
         if (!found.length) continue;
         const out = {};
         await Promise.all(
@@ -3843,7 +3827,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     }
   }
   save2();
-  const ready = withTimes([...have.values()], state.norms);
+  const ready = withHits([...have.values()], state.tops);
   console.log(`Long videos: outliers ${ready.filter(isOutlier).length} of ${ready.length}.`);
   console.log(`Long videos: ${have.size} (was ${was}), ${units} lookups.${byEye ? ` Waiting for a look: ${held.size}.` : ""}`);
   return units;
@@ -4276,7 +4260,7 @@ for (const line of (!HER && process.env.MY_CHANNELS || "").split(/[\n,]+/)) {
 var save = () => {
   const bare = (list2 = []) => list2.map((s) => ({ ...s, description: "" }));
   writeFileSync3(statePath, JSON.stringify({ ...lib, likes: {}, approved: bare(lib.approved), held: bare(lib.held) }));
-  const shorts = withTimes(lib.approved, lib.norms).map(({ id, channelId, channelTitle, title, at, cat, secs, views, likes, comments, published, men, x }) => ({
+  const shorts = withHits(lib.approved, lib.tops).map(({ id, channelId, channelTitle, title, at, cat, secs, views, likes, comments, published, men, hit }) => ({
     id,
     channelId,
     channelTitle,
@@ -4289,7 +4273,7 @@ var save = () => {
     comments,
     published,
     men,
-    x
+    hit
   }));
   const dir = path3.join(path3.dirname(libraryPath), "list");
   const { index, files } = split(shorts, void 0, looked);
@@ -4320,23 +4304,26 @@ if (process.env.LONG !== "no")
     console.log("Long videos: stopped,", e.message);
   }
 {
+  delete lib.norms;
+  for (const c of Object.values(lib.channels)) delete c.top;
+  lib.tops = Object.fromEntries(Object.entries(lib.tops ?? {}).filter(([, t]) => Date.now() - Date.parse(t.at) < 29 * 864e5));
   const count = /* @__PURE__ */ new Map();
   for (const s of lib.approved) count.set(s.channelId, (count.get(s.channelId) ?? 0) + 1);
-  const due = [...count].filter(([id]) => stale(lib.norms?.[id])).sort((a, b) => b[1] - a[1]);
+  const due = [...count].filter(([id]) => stale(lib.tops?.[id])).sort((a, b) => b[1] - a[1]);
   let done = 0;
   for (const [id] of due.slice(0, HER ? 60 : 200)) {
     if (unitsLeft(lib) < 100) break;
     try {
-      const m = await measure(id, "UUSH", key, yt);
-      lib = spend({ ...lib, norms: { ...lib.norms, [id]: m.norm } }, m.units);
+      const r = await readTop(id, "shorts", key, yt);
+      lib = spend({ ...lib, tops: { ...lib.tops, [id]: r.top } }, r.units);
       done++;
     } catch (e) {
       lib = spend(lib, 1);
       if (e.reason === "quota") break;
-      if (e.reason === "other") lib = { ...lib, norms: { ...lib.norms, [id]: [0, (/* @__PURE__ */ new Date()).toISOString()] } };
     }
   }
-  console.log(`Measured what's normal for ${done} channels, ${due.length - done} to go.`);
+  const known = Object.values(lib.tops);
+  console.log(`Read the most watched of ${done} channels, ${due.length - done} to go. So far ${known.filter((t) => t.ids.length).length} of ${known.length} have such a list.`);
 }
 var before = lib.approved.length;
 var started = Date.now();
@@ -4385,7 +4372,7 @@ for (const s of lib.approved) kinds[s.cat ?? "random"] = (kinds[s.cat ?? "random
 console.log("In the list:", JSON.stringify(kinds));
 var people = lib.approved.filter((s) => s.men);
 console.log(`With people: ${people.length} of ${lib.approved.length}, from ${new Set(people.map((s) => s.channelId)).size} channels`);
-var scored = withTimes(lib.approved, lib.norms);
+var scored = withHits(lib.approved, lib.tops);
 console.log(`Outliers: ${scored.filter(isOutlier).length} of ${scored.length}, with people: ${scored.filter((s) => s.men && isOutlier(s)).length}`);
 console.log("Passed/failed:", JSON.stringify(Object.fromEntries(Object.entries(lib.yields).map(([k, y]) => [k, `${y.ok}/${y.no}`]))));
 console.log(
