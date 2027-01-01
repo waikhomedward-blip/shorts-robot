@@ -3568,6 +3568,14 @@ ${description}
 ${(s.tags ?? []).join(" ")}
 ${s.channelTitle}`);
 }
+function whyNot(v) {
+  const s = v.snippet;
+  const secs = seconds(v.contentDetails.duration);
+  if (secs < LONG.min || secs > LONG.max) return "length";
+  if (wrongWords(s.title)) return "title";
+  const tag = (s.tags ?? []).find(wrongWords);
+  return tag ? `tag "${tag}"` : "description or other";
+}
 var coverMark = async (id) => {
   try {
     const res = await fetch(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`, { method: "HEAD", signal: AbortSignal.timeout(2e4) });
@@ -3675,16 +3683,27 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
         if (!c && !page && l.nextPageToken && !byEye) pages.push(l.nextPageToken);
         const ids = (l.items ?? []).map((i) => i.contentDetails.videoId).filter((id) => !have.has(id) && !held.has(id) && !no.has(id));
         if (!ids.length) continue;
+        const out = {};
+        const found = await get(ids);
         await Promise.all(
-          (await get(ids)).map(async (v) => {
+          found.map(async (v) => {
             if (v.snippet.liveBroadcastContent === "live" || v.snippet.liveBroadcastContent === "upcoming") return;
             const r = fits(v) ? await look(v.id) : null;
             if (r?.wait) return void held.set(v.id, entry(v, r.men));
-            if (!r?.ok) return void no.add(v.id);
+            if (!r?.ok) {
+              const why = r ? "pictures" : whyNot(v);
+              out[why] = (out[why] ?? 0) + 1;
+              return void no.add(v.id);
+            }
             have.set(v.id, entry(v, r.men));
             state.seen[v.id] = new Date(now).toISOString();
           })
         );
+        const lost = Object.values(out).reduce((a, n) => a + n, 0);
+        if (lost >= 10 && lost > found.length * 0.9)
+          console.log(
+            `${LONG_CHANNELS[ch].title}: ${lost} of ${found.length} left out. ${Object.entries(out).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([w, n]) => `${w} ${n}`).join(", ")}`
+          );
       }
       state.channels[ch] = { ...state.channels[ch], at: new Date(now).toISOString() };
       save2();
