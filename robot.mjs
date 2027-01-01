@@ -220,8 +220,37 @@ var HER_EASY = {
   books: ["book aesthetic", "cozy reading nook"]
 };
 
-var HER = false ? typeof process !== "undefined" && process.env?.HER === "1" : false;
-var APP = HER ? { name: "Lilac", data: "data-her", check: "no-men", got: "A man got through", about: "no men or boys", words: "men", ok: "women are fine; a man or boy", long: true } : { name: "Shorts", data: "data", check: "no-women", got: "A woman got through", about: "no women or girls", words: "women", ok: "men are fine; a woman or girl", long: true };
+var KEY = "my-shorts.who";
+var built = true ? false : typeof process !== "undefined" && process.env?.HER === "1" ? true : void 0;
+function read() {
+  if (built !== void 0) return built ? "woman" : "man";
+  if (typeof window === "undefined") return "man";
+  try {
+    const said = localStorage.getItem(KEY);
+    if (said === "man" || said === "woman") return said;
+    if (localStorage.getItem("my-shorts.library")) return "man";
+  } catch {
+  }
+  const link = new URLSearchParams(location.search).get("for");
+  const who = link === "women" ? "woman" : link === "men" ? "man" : null;
+  if (who) keep(who);
+  return who;
+}
+function keep(who) {
+  try {
+    localStorage.setItem(KEY, who);
+    return true;
+  } catch {
+    return false;
+  }
+}
+var WHO = read();
+var HER = WHO === "woman";
+var own = (name) => HER ? name.replace("my-shorts", "my-shorts-her") : name;
+var APP = {
+  name: "Shorts",
+  ...HER ? { data: "data-her", check: "no-men", got: "A man got through", about: "no men or boys", words: "men", ok: "women are fine; a man or boy", long: true } : { data: "data", check: "no-women", got: "A woman got through", about: "no women or girls", words: "women", ok: "men are fine; a woman or girl", long: true }
+};
 
 var REMOVED_BY_EYE = [
   "INcjYnkSJRo",
@@ -2281,6 +2310,7 @@ function randomShare(lib2) {
   const n = lib2.watchedCount ?? 0;
   return Math.max(0.12, 0.25 - 0.13 * n / 300);
 }
+var STORE = own("my-shorts.library");
 var empty = () => ({
   v: 1,
   approved: [],
@@ -2360,13 +2390,13 @@ function mix(list2, after, recent = after ? [after] : []) {
 }
 var MONTH = 28 * 24 * 36e5;
 function prune(lib2, now = Date.now()) {
-  const keep = /* @__PURE__ */ new Set([...lib2.liked, ...lib2.saved, ...lib2.history.slice(-300)]);
+  const keep2 = /* @__PURE__ */ new Set([...lib2.liked, ...lib2.saved, ...lib2.history.slice(-300)]);
   const seen = new Set(lib2.seen);
   const approved = [];
   const dropped = [];
   for (const s of lib2.approved) {
     if (now - Date.parse(s.at) < MONTH) approved.push(s);
-    else if (keep.has(s.id)) approved.push({ id: s.id, channelId: s.channelId, channelTitle: s.channelTitle, title: s.title, at: s.at, cat: s.cat, secs: s.secs });
+    else if (keep2.has(s.id)) approved.push({ id: s.id, channelId: s.channelId, channelTitle: s.channelTitle, title: s.title, at: s.at, cat: s.cat, secs: s.secs });
     else if (!seen.has(s.id)) dropped.push(s.id);
   }
   if (!dropped.length && approved.length === lib2.approved.length && approved.every((s, i) => s === lib2.approved[i])) return lib2;
@@ -3680,12 +3710,12 @@ var coverMark = async (id) => {
 async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now(), byEye = HER ? coverMark : null) {
   const listPath = path.join(dir, "long.json");
   const statePath2 = path.join(dir, "long-state.json");
-  const read = (f, none) => existsSync2(f) ? { ...none, ...JSON.parse(readFileSync2(f, "utf8")) } : none;
-  const state = read(statePath2, { no: [], channels: {}, seen: {} });
+  const read2 = (f, none) => existsSync2(f) ? { ...none, ...JSON.parse(readFileSync2(f, "utf8")) } : none;
+  const state = read2(statePath2, { no: [], channels: {}, seen: {} });
   for (const c of Object.values(state.channels)) delete c.top;
   state.tops = Object.fromEntries(Object.entries(state.tops ?? {}).filter(([, t]) => now - Date.parse(t.at) < 29 * DAY));
   const no = /* @__PURE__ */ new Set([...state.no, ...LONG_REMOVED]);
-  const have = new Map(read(listPath, { videos: [] }).videos.map((v) => [v.id, v]));
+  const have = new Map(read2(listPath, { videos: [] }).videos.map((v) => [v.id, v]));
   for (const v of have.values()) if (no.has(v.id) || !(v.channelId in LONG_CHANNELS)) have.delete(v.id);
   const held = new Map((byEye ? state.held ?? [] : []).filter((v) => !no.has(v.id) && !have.has(v.id) && v.channelId in LONG_CHANNELS).map((v) => [v.id, v]));
   const eye = byEye ? state.eye ?? {} : {};
@@ -3794,8 +3824,8 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
           const fresh = now - OUTLIER.freshDays * DAY;
           ids = (l.items ?? []).filter((i) => !top.ids.length || !(Date.parse(i.contentDetails.videoPublishedAt ?? "") < fresh)).map((i) => i.contentDetails.videoId).filter(isNew);
         }
-        const read2 = ids.length ? await get(ids) : [];
-        const found = hits ? read2.filter((v) => Number(v.statistics?.viewCount ?? 0) >= OUTLIER.views) : read2;
+        const read3 = ids.length ? await get(ids) : [];
+        const found = hits ? read3.filter((v) => Number(v.statistics?.viewCount ?? 0) >= OUTLIER.views) : read3;
         if (hits) top.done += 50;
         if (!found.length) continue;
         const out = {};
@@ -4279,10 +4309,10 @@ var save = () => {
   const { index, files } = split(shorts, void 0, looked);
   mkdirSync(dir, { recursive: true });
   for (const [name, part] of files) writeFileSync3(path3.join(dir, name), JSON.stringify({ shorts: part }));
-  const own = splitByChannel(shorts, lib.channels, lib.held);
-  for (const [name, part] of own.files) writeFileSync3(path3.join(dir, name), JSON.stringify(part));
-  writeFileSync3(path3.join(dir, "index.json"), JSON.stringify({ ...index, channels: own.channels }));
-  for (const old2 of readdirSync(dir)) if (old2 !== "index.json" && !files.has(old2) && !own.files.has(old2)) unlinkSync(path3.join(dir, old2));
+  const own2 = splitByChannel(shorts, lib.channels, lib.held);
+  for (const [name, part] of own2.files) writeFileSync3(path3.join(dir, name), JSON.stringify(part));
+  writeFileSync3(path3.join(dir, "index.json"), JSON.stringify({ ...index, channels: own2.channels }));
+  for (const old2 of readdirSync(dir)) if (old2 !== "index.json" && !files.has(old2) && !own2.files.has(old2)) unlinkSync(path3.join(dir, old2));
   writeFileSync3(libraryPath, JSON.stringify({ v: 1, updated: index.updated, shorts: shorts.slice(-3e3) }));
 };
 var checker = await checkers(Number(process.env.CHECKERS ?? 2), modelsDir);
