@@ -2634,6 +2634,9 @@ async function findMore(start, key2, checker2, opts) {
   for (const x of lib2.approved) perChannel.set(x.channelId, (perChannel.get(x.channelId) ?? 0) + 1);
   const outliersOf = /* @__PURE__ */ new Map();
   if (opts.outliers) {
+    const channels = { ...lib2.channels };
+    for (const [id, n] of perChannel) if ((channels[id]?.ok ?? 0) < n) channels[id] = { ...channels[id] ?? { no: 0 }, ok: n };
+    lib2 = { ...lib2, channels };
     const hits = new Set(Object.values(lib2.tops ?? {}).flatMap((t) => t.ids));
     for (const x of lib2.approved) if (hits.has(x.id)) outliersOf.set(x.channelId, (outliersOf.get(x.channelId) ?? 0) + 1);
   }
