@@ -6,5 +6,9 @@
     "@tensorflow/tfjs-node": "4.22.0",
     "@tensorflow-models/coco-ssd": "2.2.3",
     "@vladmandic/face-api": "1.7.15"
+  },
+  "overrides": {
+    "adm-zip": "0.6.1",
+    "tar": "7.5.24"
   }
 }
