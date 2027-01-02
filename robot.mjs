@@ -2489,11 +2489,11 @@ function weighted(list2, weight) {
   return list2[list2.length - 1];
 }
 function shortage(lib2, cat) {
-  const have = lib2.approved.reduce((n, s) => n + (s.cat === cat ? 1 : 0), 0);
+  const have2 = lib2.approved.reduce((n, s) => n + (s.cat === cat ? 1 : 0), 0);
   const y = lib2.yields[cat];
   const tries = y ? y.ok + y.no : 0;
   const hopeless2 = y && tries >= 30 && y.ok / tries < 0.015 ? 0.15 : 1;
-  return (lib2.likes?.[cat] ? 2 : 1) * hopeless2 / (1 + have / 40);
+  return (lib2.likes?.[cat] ? 2 : 1) * hopeless2 / (1 + have2 / 40);
 }
 function pickFun(lib2, balance = false) {
   const kinds2 = Object.keys(ENTERTAINING);
@@ -3379,221 +3379,6 @@ var STARTERS = {
   ]
 };
 
-var HER_STARTERS = {
-  ideas: [
-    { id: "UC0sA4gvlWFHfdwaPlBDqnGg", title: "muchelleb" },
-    { id: "UCZC45sBWNdkqSQ9Bwtt5lfA", title: "Anna Akana" },
-    { id: "UCuoxrRDDgk3UUnxR4tlkJYQ", title: "Marie Forleo" },
-    { id: "UC0vqIEk7I9og6uY36XJUvvA", title: "Ashley Kiely Living" },
-    { id: "UC4cmBAit8i_NJZE8qK8sfpA", title: "English with Ronnie \xB7 EnglishLessons4U with engVid" },
-    { id: "UC7VJc5MqrIl-lWCeRMJfisQ", title: "Alice In Wonderland " },
-    { id: "UC9DZa3a2lgAioruztFah6Ww", title: "Nastya Svib" },
-    { id: "UCAQg09FkoobmLquNNoO4ulg", title: "linguamarina" },
-    { id: "UCAoMPWcQKA_9Af5YhWdrZgw", title: "MyLifeAsEva" },
-    { id: "UCC6SnQ0aQBg2OHRVrvAW5Zw", title: "Mama Nurse Tina" },
-    { id: "UCMTcsanYhBtOb096XegDZQA", title: "AccurateEnglish" },
-    { id: "UCfG2VhlQgy5bHGmkpeKcjVA", title: "Spanish After Hours" },
-    { id: "UCaYF1G_L5J7sqJzEeBVUDzw", title: "Rowena Tsai" }
-  ],
-  beauty: [
-    { id: "UC8v4vz_n2rys6Yxpj8LuOBA", title: "KathleenLights" },
-    { id: "UC1-szPBG7Oh4icM1FcQakQg", title: "Fleur DeForce" },
-    { id: "UC21yq4sq8uxTcfgIxxyE9VQ", title: "Carli Bybel" },
-    { id: "UC6jgzx2g3nlbaYkd8EMweKA", title: "Jaclyn Hill" },
-    { id: "UCK-4JyAcQYBasFAe367on7w", title: "RachhLoves" },
-    { id: "UCgWfS_47YPVbKx5EK4FLm4A", title: "Jenn Im" },
-    { id: "UCjEPwaev8_zrpafISAPhruA", title: "Nicola Chapman" },
-    { id: "UCo5zIpjl2OQkYatd8R0bDaw", title: "DulceCandy " },
-    { id: "UCtC8m_F7jX2fGOQ3_nomg4g", title: "Emily Noel" },
-    { id: "UCuYx81nzzz4OFQrhbKDzTng", title: "Michelle Phan" },
-    { id: "UCvFyPrPVotqsTlqxUmAOYRw", title: "Est\xE9e Lalonde" },
-    { id: "UCz71kJLcrKwBVh_adAatZqA", title: "Beautybyjosiek" },
-    { id: "UCzJIliq68IHSn-Kwgjeg2AQ", title: "Jackie Aina" }
-  ],
-  languages: [
-    { id: "UC9Pbt3q-ihROg1lmmmQdU2w", title: "Go Natural English - Real Life English with Gabby" },
-    { id: "UCEKXieT70wByfvZwP1CxdPQ", title: "English with Jennifer" },
-    { id: "UCPINCItSdAc7SBXxi6AcWpw", title: "LearnArabicwithMaha" },
-    { id: "UCvn_XCl_mgQmt3sD753zdJA", title: "Rachel's English" },
-    { id: "UCz4tgANd4yy8Oe0iXCdSWfA", title: "English with Lucy" },
-    { id: "UCHk14TRSD33vAyx5xKzpcnw", title: "Learn French with FrenchPod101.com" },
-    { id: "UCnVc-IW8Q98qFmQcXla5FdQ", title: "Learn Italian with Lucrezia" },
-    { id: "UCsYMk_FCTGBxmwKFiCynFwg", title: "Deutsch f\xFCr Euch" },
-    { id: "UCsgBUobNGksxIKTagZayKEw", title: "Learn Korean with KoreanClass101.com" }
-  ],
-  fitness: [
-    { id: "UCFKE7WVJfvaHW5q283SxchA", title: "Yoga With Adriene" },
-    { id: "UCIJwWYOfsCfz6PjxbONYXSg", title: "blogilates" },
-    { id: "UCiP6wD_tYlYLYh3agzbByWQ", title: "FitnessBlender" },
-    { id: "UCA9k6Z3B9ywXmwKh-zpBwfw", title: "BodyFit By Amy" },
-    { id: "UCFYsO0t3zj0eJ_NcOlowTSA", title: "YogaEasy" },
-    { id: "UCH-81uaxCwAAaSgxRtxMkxg", title: "KinoYoga" }
-  ],
-  home: [
-    { id: "UCGozdt7Wbd15k7dWhvlmLUw", title: "Clean My Space" },
-    { id: "UCJA8OyDxRY-wm0ya2gtHOsw", title: "Do It On A Dime" },
-    { id: "UCifka0jPnc_CPKHHI3-iLFw", title: "Leigh Anne Wilkes" },
-    { id: "UCrG1zQvinoXCe5EZhl6dlKw", title: "Thrift Diving (Serena Appiah)" }
-  ],
-  health: [
-    { id: "UCKLz-9xkpPNjK26PqbjHn7Q", title: "Abbey Sharp" },
-    { id: "UCzBYOHyEEzlkRdDOSobbpvw", title: "Kati Morton" }
-  ],
-  islam: [{ id: "UC_KQKeg7kNrlvrIXPnpwgEA", title: "Dina Tokio" }],
-  garden: [{ id: "UC_kg1A_YPAa66hZWq7VPg7Q", title: "Garden Answer" }],
-  tech: [
-    { id: "UCey_c7U86mJGz1VJWH5CYPA", title: "iJustine" },
-    { id: "UCw-APg2HrgO8LkJ-gBpx6ww", title: "Katie Linendoll" }
-  ],
-  fashion: [
-    { id: "UC2QS1dw4h3Eu89rwSr7nMng", title: "AprilAthena7" },
-    { id: "UC84JcMcM9lObwWn6SNRo4cg", title: "Ruba Zai" },
-    { id: "UCLol1Zr34U_Cof3cmjLhzdw", title: "Haute Hijab" },
-    { id: "UCSU5dNvsiyAzRoTZZOgwDsw", title: "The Real Yaz (Yasemin K.)" }
-  ],
-  crafts: [
-    { id: "UC2QSX1z7lvF3bWXv6sK0UXw", title: "Professor Pincushion" },
-    { id: "UCGbxOeCBuGSsKvt4g9lEv3A", title: "Sea Lemon" },
-    { id: "UCWnhR7raxVFDHmDXqCIzuAw", title: "Missouri Star" },
-    { id: "UChrbwYMM4UKLvDDIPvS1-CQ", title: "BlueprintDIY" },
-    { id: "UCPnSaAAVVo0q1tfWY5S3j7g", title: "withwendy" },
-    { id: "UC545XVmRhNmi3UBJ7RYid9g", title: "Fat Quarter Shop" }
-  ],
-  science: [
-    { id: "UC7DdEm33SyaTDtWYGO2CwdA", title: "Physics Girl" },
-    { id: "UC9l5vIx87dym98rWTIh6Bdw", title: "ThePenguinProf" },
-    { id: "UCX6b17PVsYBQ0ip5gyeme-Q", title: "CrashCourse" }
-  ],
-  food: [
-    { id: "UCB9IPcQ_x8dO66s1Y9FZUDg", title: "Bigger Bolder Baking with Gemma Stafford" },
-    { id: "UCb75CvYbm5BXpbEkGqFKABw", title: "Manjula's Kitchen" }
-  ],
-  books: [{ id: "UCGeNhLPJHs8kJ9VfM35Okqg", title: "Hailey in Bookland" }],
-  family: [
-    { id: "UCMfXv2enRXepxG92VoxfrEg", title: "WhatsUpMoms" },
-    { id: "UCaICuB_dNMBliDawMmoYaaQ", title: "Janet Lansbury" }
-  ],
-  music: [{ id: "UCNLYWcjPSuSrKDOmySRPWWg", title: "Tori Kelly" }],
-  animals: [{ id: "UCXSCm3S2XZHLBz8kH0N5Heg", title: "Vet Ranch" }],
-  comedy: [{ id: "UCfm4y4rHF5HGrSr-qbvOwOg", title: "Lilly Singh" }]
-};
-
-var TASTE = {
-  pullShare: 0.35,
-  valueShare: 0.65,
-  pullHalfLife: 120,
-  valueHalfLife: 365,
-  pullK: 5,
-  valueK: 3,
-  lengths: [15, 30, 60],
-  compareWith: 200,
-  completionWeight: 20,
-  fastSwipeSecs: 3,
-  fastSwipe: { channel: 0.5, kind: 0.25 },
-  sessionSwipeLimit: 0.2,
-  rewatch: 0.5,
-  value: {
-    like: [1.5, 1.5],
-    save: [2, 2],
-    share: [2, 2],
-    good: [4, 4],
-    yes: [4, 4],
-    no: [-4, -4],
-    nope: [-4, -2]
-  },
-  follow: 3,
-  askChance: 1 / 15,
-  askPerSession: 3,
-  page: 20,
-  slots: [14, 4, 2],
-  surprise: 0.3,
-  namedChannelLift: 0.1,
-  perKind: 4,
-  atMost: { arabic: 2 },
-  speakArabic: ["UCwttCEi9Fq1DgTd5Anil6rQ"],
-  hollowPerPage: 1,
-  hollowPull: 0.3,
-  jitter: 0.15,
-  people: 0.6,
-  outliers: 0.75,
-  mine: 0.5,
-  mineGap: 2,
-  newChannelLift: 0.1,
-  channelGap: 9,
-  kindGap: 2,
-  pages: 6,
-  picker: {
-    precision: { bias: 0.25, kind: 2, number: 10, channel: 2 },
-    refitEvery: 15,
-    lastViews: 3e3,
-    provesAfter: 300,
-    margin: 2e-3,
-    minAnswers: 10,
-    explore: { until: 200, early: 1, later: 0.5 },
-    slots: [
-      { until: 100, slots: [0, 16, 4] },
-      { until: 500, slots: [12, 6, 2] },
-      { until: Infinity, slots: [14, 4, 2] }
-    ],
-    channelGap: 9,
-    kindGap: 1
-  },
-  keepViews: 6e3,
-  keepIdsDays: 28
-};
-if (typeof window !== "undefined") Object.assign(TASTE, window.__taste);
-
-async function refresh(lib2, key2, howMany, ask = yt, now = /* @__PURE__ */ new Date()) {
-  const oldest = [...lib2.approved].filter((s) => now.getTime() - Date.parse(s.at) > 20 * 36e5).sort((a, b) => a.at.localeCompare(b.at)).slice(0, howMany);
-  const fresh = /* @__PURE__ */ new Map();
-  let units = 0;
-  for (let i = 0; i < oldest.length; i += 50) {
-    const batch = oldest.slice(i, i + 50);
-    let items;
-    units++;
-    try {
-      items = (await ask("videos", { part: "snippet,status,statistics", id: batch.map((s) => s.id).join(",") }, key2)).items ?? [];
-    } catch {
-      break;
-    }
-    if (batch.length >= 10 && items.length < batch.length / 2) continue;
-    const by = new Map(items.map((v) => [v.id, v]));
-    for (const s of batch) {
-      const v = by.get(s.id);
-      const words2 = v && `${v.snippet.title}
-${v.snippet.description}
-${(v.snippet.tags ?? []).join(" ")}
-${v.snippet.channelTitle}`;
-      if (!v || !v.status.embeddable || v.status.privacyStatus !== "public" || wrongWords(words2)) {
-        fresh.set(s.id, null);
-        continue;
-      }
-      const n = (x) => x ? Number(x) : void 0;
-      const st = v.statistics ?? {};
-      fresh.set(s.id, {
-        ...s,
-        title: v.snippet.title,
-        channelTitle: v.snippet.channelTitle,
-        description: v.snippet.description.slice(0, 1500),
-        views: n(st.viewCount),
-        likes: n(st.likeCount),
-        comments: n(st.commentCount),
-        at: now.toISOString()
-      });
-    }
-  }
-  const gone = [...fresh].filter(([, s]) => !s).map(([id]) => id);
-  return {
-    lib: { ...lib2, approved: lib2.approved.flatMap((s) => fresh.has(s.id) ? fresh.get(s.id) ?? [] : s), rejected: [...lib2.rejected, ...gone] },
-    asked: fresh.size,
-    dropped: gone.length,
-    units
-  };
-}
-
-import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
-import path from "node:path";
-
 var HIS_LONG = {
   UCG8AxMVa6eutIGxrdnDxWpQ: { title: "CG Geek", cat: "3d art" },
   UC64Z_7asrekIkc5h2v5tnHw: { title: "Greyscalegorilla", cat: "3d art" },
@@ -3721,6 +3506,223 @@ var HER_LONG = {
 };
 var LONG_CHANNELS = HER ? HER_LONG : HIS_LONG;
 
+var HER_STARTERS = {
+  ideas: [
+    { id: "UC0sA4gvlWFHfdwaPlBDqnGg", title: "muchelleb" },
+    { id: "UCZC45sBWNdkqSQ9Bwtt5lfA", title: "Anna Akana" },
+    { id: "UCuoxrRDDgk3UUnxR4tlkJYQ", title: "Marie Forleo" },
+    { id: "UC0vqIEk7I9og6uY36XJUvvA", title: "Ashley Kiely Living" },
+    { id: "UC4cmBAit8i_NJZE8qK8sfpA", title: "English with Ronnie \xB7 EnglishLessons4U with engVid" },
+    { id: "UC7VJc5MqrIl-lWCeRMJfisQ", title: "Alice In Wonderland " },
+    { id: "UC9DZa3a2lgAioruztFah6Ww", title: "Nastya Svib" },
+    { id: "UCAQg09FkoobmLquNNoO4ulg", title: "linguamarina" },
+    { id: "UCAoMPWcQKA_9Af5YhWdrZgw", title: "MyLifeAsEva" },
+    { id: "UCC6SnQ0aQBg2OHRVrvAW5Zw", title: "Mama Nurse Tina" },
+    { id: "UCMTcsanYhBtOb096XegDZQA", title: "AccurateEnglish" },
+    { id: "UCfG2VhlQgy5bHGmkpeKcjVA", title: "Spanish After Hours" },
+    { id: "UCaYF1G_L5J7sqJzEeBVUDzw", title: "Rowena Tsai" }
+  ],
+  beauty: [
+    { id: "UC8v4vz_n2rys6Yxpj8LuOBA", title: "KathleenLights" },
+    { id: "UC1-szPBG7Oh4icM1FcQakQg", title: "Fleur DeForce" },
+    { id: "UC21yq4sq8uxTcfgIxxyE9VQ", title: "Carli Bybel" },
+    { id: "UC6jgzx2g3nlbaYkd8EMweKA", title: "Jaclyn Hill" },
+    { id: "UCK-4JyAcQYBasFAe367on7w", title: "RachhLoves" },
+    { id: "UCgWfS_47YPVbKx5EK4FLm4A", title: "Jenn Im" },
+    { id: "UCjEPwaev8_zrpafISAPhruA", title: "Nicola Chapman" },
+    { id: "UCo5zIpjl2OQkYatd8R0bDaw", title: "DulceCandy " },
+    { id: "UCtC8m_F7jX2fGOQ3_nomg4g", title: "Emily Noel" },
+    { id: "UCuYx81nzzz4OFQrhbKDzTng", title: "Michelle Phan" },
+    { id: "UCvFyPrPVotqsTlqxUmAOYRw", title: "Est\xE9e Lalonde" },
+    { id: "UCz71kJLcrKwBVh_adAatZqA", title: "Beautybyjosiek" },
+    { id: "UCzJIliq68IHSn-Kwgjeg2AQ", title: "Jackie Aina" }
+  ],
+  languages: [
+    { id: "UC9Pbt3q-ihROg1lmmmQdU2w", title: "Go Natural English - Real Life English with Gabby" },
+    { id: "UCEKXieT70wByfvZwP1CxdPQ", title: "English with Jennifer" },
+    { id: "UCPINCItSdAc7SBXxi6AcWpw", title: "LearnArabicwithMaha" },
+    { id: "UCvn_XCl_mgQmt3sD753zdJA", title: "Rachel's English" },
+    { id: "UCz4tgANd4yy8Oe0iXCdSWfA", title: "English with Lucy" },
+    { id: "UCHk14TRSD33vAyx5xKzpcnw", title: "Learn French with FrenchPod101.com" },
+    { id: "UCnVc-IW8Q98qFmQcXla5FdQ", title: "Learn Italian with Lucrezia" },
+    { id: "UCsYMk_FCTGBxmwKFiCynFwg", title: "Deutsch f\xFCr Euch" },
+    { id: "UCsgBUobNGksxIKTagZayKEw", title: "Learn Korean with KoreanClass101.com" }
+  ],
+  fitness: [
+    { id: "UCFKE7WVJfvaHW5q283SxchA", title: "Yoga With Adriene" },
+    { id: "UCIJwWYOfsCfz6PjxbONYXSg", title: "blogilates" },
+    { id: "UCiP6wD_tYlYLYh3agzbByWQ", title: "FitnessBlender" },
+    { id: "UCA9k6Z3B9ywXmwKh-zpBwfw", title: "BodyFit By Amy" },
+    { id: "UCFYsO0t3zj0eJ_NcOlowTSA", title: "YogaEasy" },
+    { id: "UCH-81uaxCwAAaSgxRtxMkxg", title: "KinoYoga" }
+  ],
+  home: [
+    { id: "UCGozdt7Wbd15k7dWhvlmLUw", title: "Clean My Space" },
+    { id: "UCJA8OyDxRY-wm0ya2gtHOsw", title: "Do It On A Dime" },
+    { id: "UCifka0jPnc_CPKHHI3-iLFw", title: "Leigh Anne Wilkes" },
+    { id: "UCrG1zQvinoXCe5EZhl6dlKw", title: "Thrift Diving (Serena Appiah)" }
+  ],
+  health: [
+    { id: "UCKLz-9xkpPNjK26PqbjHn7Q", title: "Abbey Sharp" },
+    { id: "UCzBYOHyEEzlkRdDOSobbpvw", title: "Kati Morton" }
+  ],
+  islam: [{ id: "UC_KQKeg7kNrlvrIXPnpwgEA", title: "Dina Tokio" }],
+  garden: [{ id: "UC_kg1A_YPAa66hZWq7VPg7Q", title: "Garden Answer" }],
+  tech: [
+    { id: "UCey_c7U86mJGz1VJWH5CYPA", title: "iJustine" },
+    { id: "UCw-APg2HrgO8LkJ-gBpx6ww", title: "Katie Linendoll" }
+  ],
+  fashion: [
+    { id: "UC2QS1dw4h3Eu89rwSr7nMng", title: "AprilAthena7" },
+    { id: "UC84JcMcM9lObwWn6SNRo4cg", title: "Ruba Zai" },
+    { id: "UCLol1Zr34U_Cof3cmjLhzdw", title: "Haute Hijab" },
+    { id: "UCSU5dNvsiyAzRoTZZOgwDsw", title: "The Real Yaz (Yasemin K.)" }
+  ],
+  crafts: [
+    { id: "UC2QSX1z7lvF3bWXv6sK0UXw", title: "Professor Pincushion" },
+    { id: "UCGbxOeCBuGSsKvt4g9lEv3A", title: "Sea Lemon" },
+    { id: "UCWnhR7raxVFDHmDXqCIzuAw", title: "Missouri Star" },
+    { id: "UChrbwYMM4UKLvDDIPvS1-CQ", title: "BlueprintDIY" },
+    { id: "UCPnSaAAVVo0q1tfWY5S3j7g", title: "withwendy" },
+    { id: "UC545XVmRhNmi3UBJ7RYid9g", title: "Fat Quarter Shop" }
+  ],
+  science: [
+    { id: "UC7DdEm33SyaTDtWYGO2CwdA", title: "Physics Girl" },
+    { id: "UC9l5vIx87dym98rWTIh6Bdw", title: "ThePenguinProf" },
+    { id: "UCX6b17PVsYBQ0ip5gyeme-Q", title: "CrashCourse" }
+  ],
+  food: [
+    { id: "UCB9IPcQ_x8dO66s1Y9FZUDg", title: "Bigger Bolder Baking with Gemma Stafford" },
+    { id: "UCb75CvYbm5BXpbEkGqFKABw", title: "Manjula's Kitchen" }
+  ],
+  books: [{ id: "UCGeNhLPJHs8kJ9VfM35Okqg", title: "Hailey in Bookland" }],
+  family: [
+    { id: "UCMfXv2enRXepxG92VoxfrEg", title: "WhatsUpMoms" },
+    { id: "UCaICuB_dNMBliDawMmoYaaQ", title: "Janet Lansbury" }
+  ],
+  music: [{ id: "UCNLYWcjPSuSrKDOmySRPWWg", title: "Tori Kelly" }],
+  animals: [{ id: "UCXSCm3S2XZHLBz8kH0N5Heg", title: "Vet Ranch" }],
+  comedy: [{ id: "UCfm4y4rHF5HGrSr-qbvOwOg", title: "Lilly Singh" }]
+};
+var HER_START = Object.fromEntries(Object.entries(HER_STARTERS).map(([cat, list2]) => [cat, [...list2]]));
+var have = new Set(Object.values(HER_STARTERS).flatMap((list2) => list2.map((c) => c.id)));
+for (const [id, { title, cat }] of Object.entries(HER_LONG)) if (!have.has(id)) (HER_START[cat] ??= []).push({ id, title });
+
+var TASTE = {
+  pullShare: 0.35,
+  valueShare: 0.65,
+  pullHalfLife: 120,
+  valueHalfLife: 365,
+  pullK: 5,
+  valueK: 3,
+  lengths: [15, 30, 60],
+  compareWith: 200,
+  completionWeight: 20,
+  fastSwipeSecs: 3,
+  fastSwipe: { channel: 0.5, kind: 0.25 },
+  sessionSwipeLimit: 0.2,
+  rewatch: 0.5,
+  value: {
+    like: [1.5, 1.5],
+    save: [2, 2],
+    share: [2, 2],
+    good: [4, 4],
+    yes: [4, 4],
+    no: [-4, -4],
+    nope: [-4, -2]
+  },
+  follow: 3,
+  askChance: 1 / 15,
+  askPerSession: 3,
+  page: 20,
+  slots: [14, 4, 2],
+  surprise: 0.3,
+  namedChannelLift: 0.1,
+  perKind: 4,
+  atMost: { arabic: 2 },
+  speakArabic: ["UCwttCEi9Fq1DgTd5Anil6rQ"],
+  hollowPerPage: 1,
+  hollowPull: 0.3,
+  jitter: 0.15,
+  people: 0.6,
+  outliers: 0.75,
+  mine: 0.5,
+  mineGap: 2,
+  newChannelLift: 0.1,
+  channelGap: 9,
+  kindGap: 2,
+  pages: 6,
+  picker: {
+    precision: { bias: 0.25, kind: 2, number: 10, channel: 2 },
+    refitEvery: 15,
+    lastViews: 3e3,
+    provesAfter: 300,
+    margin: 2e-3,
+    minAnswers: 10,
+    explore: { until: 200, early: 1, later: 0.5 },
+    slots: [
+      { until: 100, slots: [0, 16, 4] },
+      { until: 500, slots: [12, 6, 2] },
+      { until: Infinity, slots: [14, 4, 2] }
+    ],
+    channelGap: 9,
+    kindGap: 1
+  },
+  keepViews: 6e3,
+  keepIdsDays: 28
+};
+if (typeof window !== "undefined") Object.assign(TASTE, window.__taste);
+
+async function refresh(lib2, key2, howMany, ask = yt, now = /* @__PURE__ */ new Date()) {
+  const oldest = [...lib2.approved].filter((s) => now.getTime() - Date.parse(s.at) > 20 * 36e5).sort((a, b) => a.at.localeCompare(b.at)).slice(0, howMany);
+  const fresh = /* @__PURE__ */ new Map();
+  let units = 0;
+  for (let i = 0; i < oldest.length; i += 50) {
+    const batch = oldest.slice(i, i + 50);
+    let items;
+    units++;
+    try {
+      items = (await ask("videos", { part: "snippet,status,statistics", id: batch.map((s) => s.id).join(",") }, key2)).items ?? [];
+    } catch {
+      break;
+    }
+    if (batch.length >= 10 && items.length < batch.length / 2) continue;
+    const by = new Map(items.map((v) => [v.id, v]));
+    for (const s of batch) {
+      const v = by.get(s.id);
+      const words2 = v && `${v.snippet.title}
+${v.snippet.description}
+${(v.snippet.tags ?? []).join(" ")}
+${v.snippet.channelTitle}`;
+      if (!v || !v.status.embeddable || v.status.privacyStatus !== "public" || wrongWords(words2)) {
+        fresh.set(s.id, null);
+        continue;
+      }
+      const n = (x) => x ? Number(x) : void 0;
+      const st = v.statistics ?? {};
+      fresh.set(s.id, {
+        ...s,
+        title: v.snippet.title,
+        channelTitle: v.snippet.channelTitle,
+        description: v.snippet.description.slice(0, 1500),
+        views: n(st.viewCount),
+        likes: n(st.likeCount),
+        comments: n(st.commentCount),
+        at: now.toISOString()
+      });
+    }
+  }
+  const gone = [...fresh].filter(([, s]) => !s).map(([id]) => id);
+  return {
+    lib: { ...lib2, approved: lib2.approved.flatMap((s) => fresh.has(s.id) ? fresh.get(s.id) ?? [] : s), rejected: [...lib2.rejected, ...gone] },
+    asked: fresh.size,
+    dropped: gone.length,
+    units
+  };
+}
+
+import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import path from "node:path";
 var DAY = 864e5;
 var CHANNELS_A_RUN = 100;
 var PLENTY = 100;
@@ -3767,11 +3769,11 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
   for (const c of Object.values(state.channels)) delete c.top;
   state.tops = Object.fromEntries(Object.entries(state.tops ?? {}).filter(([, t]) => now - Date.parse(t.at) < 29 * DAY));
   const no = /* @__PURE__ */ new Set([...state.no, ...LONG_REMOVED]);
-  const have = new Map(read2(listPath, { videos: [] }).videos.map((v) => [v.id, v]));
-  for (const v of have.values()) if (no.has(v.id) || !(v.channelId in LONG_CHANNELS)) have.delete(v.id);
-  const held = new Map((byEye ? state.held ?? [] : []).filter((v) => !no.has(v.id) && !have.has(v.id) && v.channelId in LONG_CHANNELS).map((v) => [v.id, v]));
+  const have2 = new Map(read2(listPath, { videos: [] }).videos.map((v) => [v.id, v]));
+  for (const v of have2.values()) if (no.has(v.id) || !(v.channelId in LONG_CHANNELS)) have2.delete(v.id);
+  const held = new Map((byEye ? state.held ?? [] : []).filter((v) => !no.has(v.id) && !have2.has(v.id) && v.channelId in LONG_CHANNELS).map((v) => [v.id, v]));
   const eye = byEye ? state.eye ?? {} : {};
-  const was = have.size;
+  const was = have2.size;
   let units = 0;
   const get = async (ids) => {
     units++;
@@ -3790,9 +3792,9 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     men
   });
   const save2 = () => {
-    const videos = withHits([...have.values()], state.tops);
+    const videos = withHits([...have2.values()], state.tops);
     writeFileSync2(listPath, JSON.stringify({ v: 1, updated: (/* @__PURE__ */ new Date()).toISOString(), videos }));
-    const seen = Object.fromEntries(Object.entries(state.seen).filter(([id]) => have.has(id)));
+    const seen = Object.fromEntries(Object.entries(state.seen).filter(([id]) => have2.has(id)));
     writeFileSync2(
       statePath2,
       JSON.stringify({
@@ -3800,7 +3802,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
         channels: state.channels,
         tops: state.tops,
         seen,
-        ...byEye ? { held: [...held.values()], eye: Object.fromEntries(Object.entries(eye).filter(([id]) => have.has(id))) } : {}
+        ...byEye ? { held: [...held.values()], eye: Object.fromEntries(Object.entries(eye).filter(([id]) => have2.has(id))) } : {}
       })
     );
   };
@@ -3808,22 +3810,22 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     const r = await checker2.byId(`wide:${id}`);
     return { ok: r.verdict === "ok", wait: !!byEye && r.verdict !== "female", men: r.men };
   };
-  const old2 = [...have.values(), ...held.values()].filter((v) => now - Date.parse(v.at) > DETAILS_AGAIN).slice(0, 300);
+  const old2 = [...have2.values(), ...held.values()].filter((v) => now - Date.parse(v.at) > DETAILS_AGAIN).slice(0, 300);
   for (let i = 0; i < old2.length; i += 50) {
     const batch = old2.slice(i, i + 50);
     const items = new Map((await get(batch.map((v) => v.id))).map((v) => [v.id, v]));
     if (batch.length >= 10 && items.size < batch.length / 2) continue;
     for (const v of batch) {
       const x = items.get(v.id);
-      if (x && fits(x)) (held.has(v.id) ? held : have).set(v.id, entry(x, v.men ?? 0));
+      if (x && fits(x)) (held.has(v.id) ? held : have2).set(v.id, entry(x, v.men ?? 0));
       else {
-        have.delete(v.id);
+        have2.delete(v.id);
         held.delete(v.id);
         if (x) no.add(v.id);
       }
     }
   }
-  const again2 = [...have.keys()].filter((id) => now - Date.parse(state.seen[id] ?? "2000") > PICTURES_AGAIN).slice(0, 120);
+  const again2 = [...have2.keys()].filter((id) => now - Date.parse(state.seen[id] ?? "2000") > PICTURES_AGAIN).slice(0, 120);
   const results = await Promise.all(
     again2.map(async (id) => {
       if (!eye[id]) return [id, await look(id)];
@@ -3837,9 +3839,9 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
       if (!r) continue;
       if (r.ok) state.seen[id] = new Date(now).toISOString();
       else {
-        if (r.wait) held.set(id, have.get(id));
+        if (r.wait) held.set(id, have2.get(id));
         else no.add(id);
-        have.delete(id);
+        have2.delete(id);
       }
     }
   save2();
@@ -3861,16 +3863,16 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
         c.says = says;
         top.done = 0;
       }
-      const ours = [...have.values(), ...held.values()].filter((v) => v.channelId === ch);
+      const ours = [...have2.values(), ...held.values()].filter((v) => v.channelId === ch);
       const waiting = ours.filter((v) => held.has(v.id)).length;
       const room = !byEye || waiting < PLENTY_BY_EYE && held.size < WAITING;
-      const isNew = (id) => !have.has(id) && !held.has(id) && !no.has(id);
+      const isNew = (id) => !have2.has(id) && !held.has(id) && !no.has(id);
       const pages = [{}];
       if (top.ids.length) {
         if (room && top.done < top.ids.length) pages.unshift({ top: top.ids.slice(top.done, top.done + 50) });
       } else if (c?.page && room && ours.length < (byEye ? PLENTY_BY_EYE : PLENTY)) pages.push({ page: c.page });
       for (const { page, top: hits } of pages) {
-        let ids = hits?.filter((id) => isNew(id) || c?.redo !== void 0 && no.has(id) && !have.has(id) && !held.has(id) && !LONG_REMOVED.includes(id)) ?? [];
+        let ids = hits?.filter((id) => isNew(id) || c?.redo !== void 0 && no.has(id) && !have2.has(id) && !held.has(id) && !LONG_REMOVED.includes(id)) ?? [];
         if (!hits) {
           units++;
           const l = await ask(
@@ -3898,7 +3900,7 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
               out[why] = (out[why] ?? 0) + 1;
               return void no.add(v.id);
             }
-            have.set(v.id, entry(v, r.men));
+            have2.set(v.id, entry(v, r.men));
             state.seen[v.id] = new Date(now).toISOString();
           })
         );
@@ -3916,9 +3918,9 @@ async function findLong(dir, key2, checker2, stopAt2, ask = yt, now = Date.now()
     }
   }
   save2();
-  const ready = withHits([...have.values()], state.tops);
+  const ready = withHits([...have2.values()], state.tops);
   console.log(`Long videos: outliers ${ready.filter(isOutlier).length} of ${ready.length}.`);
-  console.log(`Long videos: ${have.size} (was ${was}), ${units} lookups.${byEye ? ` Waiting for a look: ${held.size}.` : ""}`);
+  console.log(`Long videos: ${have2.size} (was ${was}), ${units} lookups.${byEye ? ` Waiting for a look: ${held.size}.` : ""}`);
   return units;
 }
 
@@ -4309,7 +4311,7 @@ if (!key) {
 }
 var minutes = Number(minutesArg ?? 40);
 var stopAt = Date.now() + minutes * 6e4;
-var STARTERS2 = HER ? HER_STARTERS : STARTERS;
+var STARTERS2 = HER ? HER_START : STARTERS;
 var KEEP = 6e4;
 var DAY2 = HER ? { searches: 24, units: 2200 } : { searches: 60, units: 6800 };
 setLimits({ approved: KEEP, rejected: 5e5, held: 4e3, ...DAY2 });
