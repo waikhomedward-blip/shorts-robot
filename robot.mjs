@@ -124,16 +124,12 @@ var HER_SEARCHES = {
     "bookbinding"
   ],
   fitness: [
-    "pilates at home",
-    "yoga stretch",
-    "home workout no equipment",
-    "strength training for women",
-    "walking workout",
-    "glute workout form",
-    "stretching routine",
-    "postpartum workout",
-    "core workout pilates",
-    "gym tips for women"
+    "walking benefits explained",
+    "strength training for women explained",
+    "healthy habits for women",
+    "posture tips explained",
+    "modest workout hijab",
+    "protein for women explained"
   ],
   health: [
     "hormone health explained",
@@ -253,6 +249,117 @@ var APP = {
 };
 
 var REMOVED_BY_EYE = [
+  "-9Jo0mQML2U",
+  "3VBTNZCEO1w",
+  "3gzWn8RR40M",
+  "3x0MQxcYqmE",
+  "47OxPp-KOp0",
+  "4Am2eJZfBO4",
+  "62scYiSpSac",
+  "7qqNwBymhjg",
+  "9IBUovPS5gc",
+  "BKdN0KQ8G-g",
+  "Bb0Sep89Lwc",
+  "Cnenyu1f4JY",
+  "Cnodn9rnOZw",
+  "DBbblyI9bRE",
+  "DTYjQjzTeq4",
+  "DiaX3zxBtoQ",
+  "DjnuxfggJP0",
+  "DvbdySvl538",
+  "E9RMMjRW4g8",
+  "E9sGKGG73jo",
+  "EQHJqh6KAIo",
+  "EwANETKiS-s",
+  "FIKZpiXiI-g",
+  "GEh5N-bNC1Q",
+  "H0zal7fHxc8",
+  "HfBUWCnl1mg",
+  "Im7TTbwxpns",
+  "Ji_5gn4BfZ4",
+  "JqVtNEQJQaY",
+  "K1T7slBqplY",
+  "KWM3po0PlBU",
+  "LPw5e0QHVcw",
+  "Lm1QAX8c59Y",
+  "MIe90P2JL40",
+  "MONHAHknWxM",
+  "MsUjFMT6_Ms",
+  "NT83fv5iRs4",
+  "NbqYhhFoSW8",
+  "OC4CWIeKuOo",
+  "OXZQI0QRGO8",
+  "P07l-RWIh3E",
+  "P9kF_m_VSFg",
+  "QC31NajjILs",
+  "R1e9eGjSWo4",
+  "SWAcdO7rmEc",
+  "SlcUgxxgqgQ",
+  "T8Q26uwJcU4",
+  "TN8fAfiXhK0",
+  "TaCpGcUJcrA",
+  "VURCaoNk4PE",
+  "VUjC5uuX-BQ",
+  "WDHzcGIwyQw",
+  "X0PJ8Bijd_E",
+  "X5ckJlWWGt4",
+  "XQCyfxYHvz8",
+  "XXYVAceY7gA",
+  "YUXfkmJ2-6k",
+  "ZbH_QHRwgHA",
+  "ZioydmrEOyU",
+  "ZyB1i6Y9_m4",
+  "_DlodJ8SwiU",
+  "_V05rB04jag",
+  "_aj_cwDBmXw",
+  "_kFzn7lPyfo",
+  "aCXddJGJJGs",
+  "amaU7miBicU",
+  "b6DtLsir7sY",
+  "bA-bn3DWtuU",
+  "bABpRLy0LiU",
+  "bSmxD_3yObs",
+  "c4EgYs_gZpk",
+  "c6C6ymMKAv8",
+  "cEI-drPcF30",
+  "dIJ9W1rEyJU",
+  "fJkm2bTub6Y",
+  "gEayDEz6Bb8",
+  "iMnZYbYmIY0",
+  "ipQTa1UGs6c",
+  "jpJMOiHHn6I",
+  "lsptNoOG96U",
+  "mND4T0lzg_g",
+  "mOCVuHfqeBo",
+  "mhyKE7kOnjU",
+  "o9g64yrUP5A",
+  "pOXBtyPSTvM",
+  "pzQUrG2VzxQ",
+  "qPVk6bYuFQY",
+  "qUALUK3hXu0",
+  "qtHdKYkutIs",
+  "r_hXKL2bjy8",
+  "rmM-1_VniCo",
+  "sByk6lnFaLc",
+  "sdMtJerUWIs",
+  "tqQ95Nr7Bjk",
+  "tu5Td9n593g",
+  "uBKZUTrK9ds",
+  "uy201VudXig",
+  "w12_Z1rR2Ik",
+  "wHet3xCKYdI",
+  "xD0xt87t-Jk",
+  "xK9Eg3r2ge0",
+  "xfNtW5HU2b4",
+  "yS24TmgPTHY",
+  "yanTeDtE_hU",
+  "ysTupe0aNc0",
+  "yv3Mwg40yyY",
+  "yznemeO3fDA",
+  "z-7IuTp_gGA",
+  "z3WcnnQEUNE",
+  "zA3GtT_rLh4",
+  "zDzfmPhbE3U",
   "V7-ho4AQwqA",
   "ro-KIy8JjW8",
   "C-Nj7rfecPY",
@@ -432,6 +539,21 @@ var REMOVED_BY_EYE = [
   "mMCpM0ar5so"
 ];
 var LONG_REMOVED = [
+  "-hwvCDHgM0g",
+  "-yNXZWtBTbg",
+  "4tPbPS5dKaU",
+  "9OZZ5jHTFwI",
+  "E64XmVHUIP8",
+  "SZdWALKKI8E",
+  "UbKXduScOpk",
+  "aqHUN8him5A",
+  "bnRit6gDGmg",
+  "dhrbIW_S9HU",
+  "kPAvR_Vj21g",
+  "pn3RpQuDWZs",
+  "t2f5eJKRm6I",
+  "yYn3OZXJ8fs",
+  "ygPjdUaBbZQ",
   "xLftqtsiFBs",
   "tcRxa6E1MUw",
   "ECt0TAl41Zk",
@@ -603,83 +725,44 @@ var HIS = {
     "bert kreischer story",
     "tom segura clip"
   ],
-  fights: ["ufc knockout", "boxing highlights", "mma submission", "hockey fight", "wrestling moment", "sumo", "arm wrestling"],
-  "ball sports": ["nba highlights", "nba funny moments", "nfl highlights", "nfl mic d up", "cricket six", "golf trick shot", "baseball home run"],
+  fights: ["arm wrestling", "hockey fight", "judo technique", "karate kata", "aikido demonstration", "taekwondo demonstration", "kendo match", "fight breakdown podcast"],
+  "ball sports": ["nba player interview", "nba funny interview", "nfl highlights", "nfl mic d up", "cricket six", "golf trick shot", "baseball home run"],
   soccer: [
-    "football skills",
-    "soccer goal",
     "premier league moment",
-    "soccer skills",
-    "soccer tricks",
-    "soccer tutorial",
-    "football edit",
-    "best goals",
-    "free kick",
-    "penalty shootout",
-    "goalkeeper saves",
-    "champions league highlights",
-    "world cup moment",
-    "la liga goals",
-    "messi",
-    "ronaldo",
-    "mbappe",
-    "haaland",
-    "neymar skills",
-    "salah",
-    "yamal",
-    "football funny moments",
     "football commentary",
-    "soccer training drills",
-    "freestyle football",
-    "futsal skills",
     "football manager interview",
     "football player interview",
+    "football press conference",
     "football quiz",
     "football facts",
     "football tactics explained",
+    "football podcast clip",
+    "football transfer news",
+    "world cup story explained",
+    "champions league story explained",
+    "football legends interview",
     "ea fc gameplay",
     "football boots review",
     "football animation"
   ],
   fitness: [
-    "strongman",
-    "powerlifting pr",
-    "gym motivation",
-    "bodybuilding posing",
-    "calisthenics skill",
     "david goggins motivation",
-    "workout",
-    "home workout",
-    "push up challenge",
-    "pull ups",
-    "chest workout",
-    "back workout",
-    "leg day",
-    "abs workout",
     "fat loss tips",
-    "muscle building tips",
-    "personal trainer tips",
-    "gym tips beginner",
-    "gym form mistakes",
-    "bench press",
-    "deadlift",
-    "squat form",
+    "muscle building tips explained",
+    "personal trainer tips talking",
+    "gym tips beginner explained",
     "protein intake",
-    "body transformation men",
-    "boxing training",
-    "running tips",
-    "mobility stretch",
-    "jeff nippard",
-    "chris bumstead",
-    "sam sulek",
+    "running tips explained",
+    "mobility tips explained",
     "athlean x",
     "mike israetel",
-    "david laid",
-    "street workout",
-    "hybrid athlete",
-    "kettlebell workout"
+    "health podcast clip",
+    "doctor explains exercise",
+    "walking benefits explained",
+    "sleep tips explained",
+    "strongman interview"
   ],
-  "action sports": ["f1 onboard", "parkour", "skateboarding trick", "bmx trick", "surfing big wave", "snowboard trick", "climbing", "marathon finish", "olympics moment"],
+  "action sports": ["f1 onboard", "parkour", "skateboarding trick", "bmx trick", "snowboard trick", "climbing", "motocross jump", "archery trick shot"],
   challenges: ["mr beast challenge", "challenge 100 hours", "world record attempt", "stunt", "eating challenge"],
   talents: [
     "magic trick street",
@@ -896,11 +979,6 @@ var HIS_EASY = {
     "football manager interview"
   ],
   fitness: [
-    "muscle anatomy animation",
-    "exercise 3d animation",
-    "workout animation",
-    "muscles worked animation",
-    "gym mistakes animation",
     "fitness facts animated",
     "protein foods list",
     "calories comparison",
@@ -2328,9 +2406,44 @@ var LEFT_OUT = /south\s?park/i;
 var ALCOHOL = /\b(alcohol(ic|ics|ism)?|beers?|wines?|winery|whisk(e)?ys?|vodka|rum|tequila|mezcal|bourbon|champagne|prosecco|cognac|liquors?|liqueurs?|booze|brewery|bartenders?|moonshine|mojitos?|sangria|drunk(s|en|ards?)?|hangovers?|hungover|sober|boozy|tipsy|(?<!cotton )gin|martinis?|negronis?|margaritas?|daiquiris?|pi[nñ]a coladas?|vermouth|absinthe|aperol|brandy|soju|makgeolli|toddy|kykeon|hard ciders?|irish coffee|merlot|cabernet|chardonnay|pinot noir|budweiser|heineken|hennessy|winemak(er|ers|ing)|vineyards?|sommeliers?|mixolog(y|ist|ists)|distiller(y|ies)|cervezas?|cervejas?|vinos?|(?<!(shrimp|prawn|fruit) )cocktails?)\b/i;
 var DRAWN_GIRLS = /* @__PURE__ */ new Set(["UCInT34AJQaNyQ1V1PTEpv7w", "UCLqCmbd6bgcLaBVz3aA-68A", "UCLU5i4WFiFGj3Q7GRAxSxLA", "UCvmmTtQCfB0aphHYItxR0gQ"]);
 var LEFT_OUT_CHANNELS = /* @__PURE__ */ new Set(["UCxE5vf1sXfaah0p20RO2jjw", "UCUseCJIxUbK_WIn0sUvBZVg"]);
+var NOT_DRESSED = /\b(shirtless|topless|bare[- ]chest(ed)?|bikinis?|swimsuits?|swim trunks|speedos?|sports bras?|crop tops?|mini ?skirts?|booty shorts|physique (update|posing)|posing (routine|practice)|mr\.? olympia|sumo)\b/i;
+var NOT_DRESSED_CHANNELS = /* @__PURE__ */ new Set([
+  "UCk2xGMnRZPBGZk55qJaOE9w",
+  "UCsqjHFMB_JYTaEnf_vmTNqg",
+  "UC6wB_e6YQncYgpv_QrMGHCQ",
+  "UCKf0UqBiCQI4Ol0To9V0pKQ",
+  "UC634L9eG-YsskyzWxnp9BJA",
+  "UCifFt7J9dBObUtYNrrZZW4g",
+  "UCT4h7JebxFzSplk6zn0tAdA",
+  "UCMp-0bU-PA7BNNR-zIvEydA",
+  "UCykSWsfEKRES6RDotQF6ChQ",
+  "UCoFUI8OrYvZJcqfjo_bbl8Q",
+  "UCIh_TPYPqjJuS_-nOfAIlfg",
+  "UC4514FwdRy5gI6CdC9GPb0w",
+  "UC68TLK0mAEzUyHx5x5k-S1Q",
+  "UCERm5yFZ1SptUEU4wZ2vJvw",
+  "UCB2wtYpfbCpYDc5TeTwuqFA",
+  "UCAHBN7Xhn9OOOO79FBZzElg",
+  "UC1CVzH-XVr3E-kTT6D8hhfg",
+  "UCFKE7WVJfvaHW5q283SxchA",
+  "UCIJwWYOfsCfz6PjxbONYXSg",
+  "UCiP6wD_tYlYLYh3agzbByWQ",
+  "UCA9k6Z3B9ywXmwKh-zpBwfw",
+  "UCFYsO0t3zj0eJ_NcOlowTSA",
+  "UCH-81uaxCwAAaSgxRtxMkxg",
+  "UCB7wvgp4HUBe5TD10jIgxDg",
+  "UCpQ34afVgk8cRQBjSJ1xuJQ",
+  "UC-0CzRZeML8zw4pFTVDq65Q",
+  "UCX32D3gKXENrhOXdZjWWtMA",
+  "UCpis3RcTw6t47XO0R_KY4WQ",
+  "UCuM9fe_QPFMTJT3uQmoNMFg",
+  "UCOpsZxrmeDARilha1uq4slA",
+  "UCARXOI1UlItgIevoI5jZViQ"
+]);
 var leftOut = (s) => !!s.id && REMOVED.has(s.id) || LEFT_OUT.test(`${s.title}
 ${s.channelTitle}`) || ALCOHOL.test(`${s.title}
-${s.channelTitle}`) || !!s.channelId && (DRAWN_GIRLS.has(s.channelId) || LEFT_OUT_CHANNELS.has(s.channelId));
+${s.channelTitle}`) || NOT_DRESSED.test(`${s.title}
+${s.channelTitle}`) || !!s.channelId && (DRAWN_GIRLS.has(s.channelId) || NOT_DRESSED_CHANNELS.has(s.channelId) || LEFT_OUT_CHANNELS.has(s.channelId));
 function mentionsWomen(text) {
   return WOMEN_WORDS.test(text) || DRAWN_NAMES.test(text) || WOMEN_WORDS_OTHER.test(text) || WOMEN_SIGNS.test(text) || WOMEN_EMOJI.test(text);
 }
@@ -2545,14 +2658,14 @@ var YouTubeError = class extends Error {
     this.reason = reason;
   }
 };
-async function yt(path4, params, key2, waits = [1e3, 5e3]) {
+async function yt(path5, params, key2, waits = [1e3, 5e3]) {
   const q = new URLSearchParams(params);
   if (key2) q.set("key", key2);
-  let res = await fetch(`${API}/${path4}?${q}`);
+  let res = await fetch(`${API}/${path5}?${q}`);
   for (const ms of waits) {
     if (res.status < 500) break;
     await new Promise((r) => setTimeout(r, ms));
-    res = await fetch(`${API}/${path4}?${q}`);
+    res = await fetch(`${API}/${path5}?${q}`);
   }
   if (res.ok) return res.json();
   const body = await res.json().catch(() => ({}));
@@ -2576,19 +2689,19 @@ function readChannelLink(text) {
   const m = /(?:^|\s)(?:https?:\/\/)?(?:(?:www|m|music)\.)?(youtube\.com|youtu\.be)\/([^\s]+)/i.exec(t);
   if (!m) return null;
   let url;
-  let path4;
+  let path5;
   try {
     url = new URL(`https://${m[1]}/${m[2]}`);
-    path4 = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    path5 = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
   } catch {
     return null;
   }
-  const video = m[1].toLowerCase() === "youtu.be" ? path4[0] : path4[0] === "watch" ? url.searchParams.get("v") : ["shorts", "live", "embed"].includes(path4[0]) ? path4[1] : null;
+  const video = m[1].toLowerCase() === "youtu.be" ? path5[0] : path5[0] === "watch" ? url.searchParams.get("v") : ["shorts", "live", "embed"].includes(path5[0]) ? path5[1] : null;
   if (video) return /^[\w-]{11}$/.test(video) ? { video } : null;
-  if (path4[0] === "channel") return /^UC[\w-]{22}$/.test(path4[1] ?? "") ? { id: path4[1] } : null;
-  if (path4[0]?.startsWith("@") && path4[0].length > 2) return { handle: path4[0] };
-  if (path4[0] === "c" && path4[1]) return { handle: `@${path4[1]}` };
-  if (path4[0] === "user" && path4[1]) return { user: path4[1] };
+  if (path5[0] === "channel") return /^UC[\w-]{22}$/.test(path5[1] ?? "") ? { id: path5[1] } : null;
+  if (path5[0]?.startsWith("@") && path5[0].length > 2) return { handle: path5[0] };
+  if (path5[0] === "c" && path5[1]) return { handle: `@${path5[1]}` };
+  if (path5[0] === "user" && path5[1]) return { user: path5[1] };
   return null;
 }
 async function findChannel(link, key2) {
@@ -3248,7 +3361,6 @@ var STARTERS = {
   "cars and machines": [
     { id: "UCUhFaUpnq31m6TNX2VKVSVA", title: "carwow" },
     { id: "UCNBbCOuAN1NZAuj0vPe_MkA", title: "Car Throttle" },
-    { id: "UCsqjHFMB_JYTaEnf_vmTNqg", title: "Doug DeMuro" },
     { id: "UC7qMMY6UJHpNakTDMz6vVXQ", title: "Rainman Ray\u2019s Repairs" },
     { id: "UCjN5K3IYZgz-vCWhI_DD01A", title: "3Dbotmaker" }
   ],
@@ -3360,12 +3472,10 @@ var STARTERS = {
     { id: "UCXzrxvm0Jqq1OpSZQhT6lEQ", title: "Statman Dave" }
   ],
   fitness: [
-    { id: "UC6wB_e6YQncYgpv_QrMGHCQ", title: "Revive Stronger" },
     { id: "UCU-Jctu4JTEGFtVnsuqdd5Q", title: "Dr. Suneel Dhand" },
     { id: "UCtxo0nTZjzlKJq5-vJq6s6g", title: "The Dr. Gundry Podcast" },
     { id: "UCddn8dUxYdgJz3Qr5mjADtA", title: "NutritionFacts.org" },
     { id: "UCkq9D1zjzszGX8Q-kI_hFCA", title: "Dr Alex George" },
-    { id: "UCk2xGMnRZPBGZk55qJaOE9w", title: "House of Hypertrophy" },
     { id: "UCMcGFPjX2aQy31KYdEvT2-Q", title: "Barbell Medicine" },
     { id: "UCjnHUDK6r4N56E6TfXEl2UQ", title: "Minus The Gym" }
   ],
@@ -3399,8 +3509,6 @@ var HIS_LONG = {
   "UCpCSAcbqs-sjEVfk_hMfY9w": { title: "Zach Star", cat: "education" },
   UCh3tzzP6n5b1EWcMUpiEhXg: { title: "KYLE.ENGINEERS", cat: "f1" },
   "UCMcGFPjX2aQy31KYdEvT2-Q": { title: "Barbell Medicine", cat: "fitness" },
-  "UC1CVzH-XVr3E-kTT6D8hhfg": { title: "FitnessFAQs", cat: "fitness" },
-  UCk2xGMnRZPBGZk55qJaOE9w: { title: "House of Hypertrophy", cat: "fitness" },
   UCn5fhcGRrCvrmFibPbT6q1A: { title: "Brian Lagerstrom", cat: "food" },
   UCRIZtPl9nb9RiXc9btSTQNw: { title: "Food Wishes", cat: "food" },
   UCR2_8uHyWcTSV6iIw6BN4rg: { title: "Lance Hedrick", cat: "food" },
@@ -3462,15 +3570,6 @@ var HER_LONG = {
   UCGyRmKb_SCqVcSqzYhiD2lw: { title: "Made to Sew", cat: "crafts" },
   UC2QSX1z7lvF3bWXv6sK0UXw: { title: "Professor Pincushion", cat: "crafts" },
   UCRGXV1QlxZ8aucmE45tRx8w: { title: "NancyPi", cat: "education" },
-  "UCA9k6Z3B9ywXmwKh-zpBwfw": { title: "BodyFit By Amy", cat: "fitness" },
-  UCpis3RcTw6t47XO0R_KY4WQ: { title: "Caroline Girvan", cat: "fitness" },
-  UCOpsZxrmeDARilha1uq4slA: { title: "Heather Robertson", cat: "fitness" },
-  UCpQ34afVgk8cRQBjSJ1xuJQ: { title: "MadFit", cat: "fitness" },
-  "UC-0CzRZeML8zw4pFTVDq65Q": { title: "SarahBethYoga", cat: "fitness" },
-  UCFKE7WVJfvaHW5q283SxchA: { title: "Yoga With Adriene", cat: "fitness" },
-  UCX32D3gKXENrhOXdZjWWtMA: { title: "Yoga with Kassandra", cat: "fitness" },
-  UCuM9fe_QPFMTJT3uQmoNMFg: { title: "fitbymik", cat: "fitness" },
-  UCB7wvgp4HUBe5TD10jIgxDg: { title: "jessicasmithtv", cat: "fitness" },
   "UCEVvfZJn01tjP-DXiSStThQ": { title: "Cakes by MK", cat: "food", says: "wedding" },
   "UCifka0jPnc_CPKHHI3-iLFw": { title: "Leigh Anne Wilkes", cat: "food", says: "husband" },
   UCaRak5TaHSILxHvwxWcLzkw: { title: "Sugar Spun Run", cat: "food" },
@@ -3489,7 +3588,6 @@ var HER_LONG = {
   UCO2ddab0DHeQIt07F_1X28g: { title: "Diane Antone Studio", cat: "art", says: "mr maeyama an email he" },
   "UCYAB7hh1ohA8-iX54EpMdeA": { title: "Moriah Elizabeth", cat: "art" },
   UCRjGbWm25MaUd3VLuJpPtYg: { title: "Betsy Begonia", cat: "garden" },
-  UCARXOI1UlItgIevoI5jZViQ: { title: "CaliKim Garden & Home", cat: "garden" },
   UC9yudInUYzMh9H4gJs4DrHg: { title: "Butterfly Spanish", cat: "languages" },
   UCz4tgANd4yy8Oe0iXCdSWfA: { title: "English with Lucy", cat: "languages" },
   UCZwegPHTG4gvnR0WLzaq5OQ: { title: "Learn German with Anja", cat: "languages" },
@@ -3547,14 +3645,6 @@ var HER_STARTERS = {
     { id: "UCnVc-IW8Q98qFmQcXla5FdQ", title: "Learn Italian with Lucrezia" },
     { id: "UCsYMk_FCTGBxmwKFiCynFwg", title: "Deutsch f\xFCr Euch" },
     { id: "UCsgBUobNGksxIKTagZayKEw", title: "Learn Korean with KoreanClass101.com" }
-  ],
-  fitness: [
-    { id: "UCFKE7WVJfvaHW5q283SxchA", title: "Yoga With Adriene" },
-    { id: "UCIJwWYOfsCfz6PjxbONYXSg", title: "blogilates" },
-    { id: "UCiP6wD_tYlYLYh3agzbByWQ", title: "FitnessBlender" },
-    { id: "UCA9k6Z3B9ywXmwKh-zpBwfw", title: "BodyFit By Amy" },
-    { id: "UCFYsO0t3zj0eJ_NcOlowTSA", title: "YogaEasy" },
-    { id: "UCH-81uaxCwAAaSgxRtxMkxg", title: "KinoYoga" }
   ],
   home: [
     { id: "UCGozdt7Wbd15k7dWhvlmLUw", title: "Clean My Space" },
@@ -4025,7 +4115,7 @@ var SEARCHES = {
     ["quran recitation mosque", "islamic history animation", "kaaba live view", "masjid al haram", "quran word by word"]
   ],
   fitness: [
-    ["diet review", "fitness myths debunked", "sprint training drills", "supplement review man"],
+    ["diet review", "fitness myths debunked", "healthy habits explained", "supplement review man"],
     ["nutrition comparison", "calorie comparison food", "nutrient dense foods"]
   ],
   arabic: [["arabic word of the day"], ["arabic word animation"]]
@@ -4090,8 +4180,8 @@ function splitByChannel(shorts, channels, held = []) {
 }
 var ROBOT_LIST = `https://raw.githubusercontent.com/waikhomedward-blip/shorts-robot/${APP.data}/list/`;
 
-import path3 from "node:path";
-import { readFileSync as readFileSync3, writeFileSync as writeFileSync3, existsSync as existsSync3, mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import path4 from "node:path";
+import { readFileSync as readFileSync4, writeFileSync as writeFileSync3, existsSync as existsSync3, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 
 import * as tf from "@tensorflow/tfjs-node";
 import * as cocoSsd from "@tensorflow-models/coco-ssd";
@@ -4276,12 +4366,128 @@ async function loadNodeChecker(modelsDir2, rules = HER ? HER_RULES : RULES) {
   return checker2;
 }
 
+import * as tf2 from "@tensorflow/tfjs-node";
+import * as ort from "onnxruntime-node";
+import path3 from "node:path";
+import { readFileSync as readFileSync3 } from "node:fs";
+
+var NOT_DRESSED2 = 0.3;
+var SIZE = 224;
+var GREY = [122, 116, 104];
+function cut(p, x, y, w, h) {
+  const px = new Uint8Array(w * h * 3);
+  for (let r = 0; r < h; r++)
+    for (let c = 0; c < w; c++) {
+      const [sx, sy, to] = [x + c, y + r, (r * w + c) * 3];
+      const inside2 = sx >= 0 && sy >= 0 && sx < p.w && sy < p.h;
+      for (let k = 0; k < 3; k++) px[to + k] = inside2 ? p.px[(sy * p.w + sx) * 3 + k] : GREY[k];
+    }
+  return { w, h, px };
+}
+function resize(p, size = SIZE) {
+  const f = (t) => {
+    const x = Math.abs(t);
+    return x < 1 ? (1.5 * x - 2.5) * x * x + 1 : x < 2 ? ((-0.5 * x + 2.5) * x - 4) * x + 2 : 0;
+  };
+  const along = (from, len, lines, at) => {
+    const scale = len / size;
+    const wide = Math.max(1, scale);
+    const out = new Uint8Array(size * lines * 3);
+    for (let i = 0; i < size; i++) {
+      const mid = (i + 0.5) * scale;
+      const lo = Math.max(0, Math.round(mid - 2 * wide));
+      const hi = Math.min(len, Math.round(mid + 2 * wide));
+      const ws = Array.from({ length: hi - lo }, (_, n) => f((lo + n + 0.5 - mid) / wide));
+      const sum = ws.reduce((a, b) => a + b, 0);
+      for (let l = 0; l < lines; l++)
+        for (let k = 0; k < 3; k++) {
+          let v = 0;
+          for (let n = 0; n < ws.length; n++) v += ws[n] * from[at(lo + n, l) * 3 + k];
+          out[(l * size + i) * 3 + k] = Math.max(0, Math.min(255, Math.round(v / sum)));
+        }
+    }
+    return out;
+  };
+  const across = along(p.px, p.w, p.h, (i, l) => l * p.w + i);
+  const down = along(across, p.h, size, (i, l) => i * size + l);
+  const px = new Uint8Array(size * size * 3);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) for (let k = 0; k < 3; k++) px[(y * size + x) * 3 + k] = down[(x * size + y) * 3 + k];
+  return { w: size, h: size, px };
+}
+function looks(p, long) {
+  if (long) {
+    const h = Math.round(p.w * 9 / 16);
+    const top = Math.floor((p.h - h) / 2);
+    const strip2 = cut(p, 0, top, p.w, h);
+    return [cut(strip2, 0, -Math.floor((p.w - h) / 2), p.w, p.w), cut(strip2, Math.floor((p.w - h) / 2), 0, h, h)];
+  }
+  const w = Math.floor(p.h * 9 / 16);
+  const strip = cut(p, Math.floor((p.w - w) / 2), 0, w, p.h);
+  return [cut(strip, -Math.floor((p.h - w) / 2), 0, p.h, p.h), cut(strip, 0, 0, w, w), cut(strip, 0, p.h - w, w, w)];
+}
+function unsureOfClothes(e, { w, b, words: words2, ok }) {
+  const plain = e.map((v) => {
+    const s = words2.map((t) => 100 * t.reduce((a, x2, i) => a + x2 * v[i], 0));
+    const max = Math.max(...s);
+    const p = s.map((x2) => Math.exp(x2 - max));
+    const all = p.reduce((a, x2) => a + x2, 0);
+    return 1 - p.slice(ok).reduce((a, x2) => a + x2, 0) / all;
+  });
+  const near = plain.slice(1);
+  const worst = Math.max(...near);
+  const x = [...e[0], ...e[1 + near.indexOf(worst)], plain[0] * 0.6, worst * 0.6, Math.max(...plain) * 0.6];
+  return 1 / (1 + Math.exp(-(b + x.reduce((a, v, i) => a + v * w[i], 0))));
+}
+
+var MEAN = [0.48145466, 0.4578275, 0.40821073];
+var STD = [0.26862954, 0.26130258, 0.27577711];
+var NAMES = ["hqdefault", "hq1", "hq2", "hq3"];
+async function loadClothes(modelsDir2, her = HER) {
+  const dir = path3.join(modelsDir2, "clothes");
+  const weights = JSON.parse(readFileSync3(path3.join(dir, her ? "her.json" : "him.json"), "utf8"));
+  const model = await ort.InferenceSession.create(path3.join(dir, "vit-b32.onnx"), { intraOpNumThreads: 1, interOpNumThreads: 1 });
+  return async (id, long = false) => {
+    let most = -1;
+    const stills = NAMES.map((n) => getStill(`https://i.ytimg.com/vi/${id}/${n}.jpg`).catch(() => null));
+    for (const s of stills) {
+      const bytes = await s;
+      if (!bytes) continue;
+      const img = tf2.node.decodeImage(bytes, 3);
+      const pic = { w: img.shape[1], h: img.shape[0], px: Uint8Array.from(img.dataSync()) };
+      img.dispose();
+      if (pic.w <= 160) continue;
+      const parts = looks(pic, long).map((p) => resize(p));
+      const x = new Float32Array(parts.length * 3 * SIZE * SIZE);
+      parts.forEach((p, n) => {
+        for (let k = 0; k < 3; k++) for (let i = 0; i < SIZE * SIZE; i++) x[(n * 3 + k) * SIZE * SIZE + i] = (p.px[i * 3 + k] / 255 - MEAN[k]) / STD[k];
+      });
+      const out = (await model.run({ x: new ort.Tensor("float32", x, [parts.length, 3, SIZE, SIZE]) })).e.data;
+      const len = out.length / parts.length;
+      most = Math.max(
+        most,
+        unsureOfClothes(
+          parts.map((_, n) => out.slice(n * len, (n + 1) * len)),
+          weights
+        )
+      );
+    }
+    if (most < 0) throw new Error("no stills");
+    return most;
+  };
+}
+
 if (process.argv[2] === "--checker") {
   const checker2 = await loadNodeChecker(process.argv[3]);
+  const clothes = await loadClothes(process.argv[3]);
   process.on("message", async (id) => {
     const info = { men: 0 };
     const wide = id.startsWith("wide:");
-    const verdict = await checkPictures(wide ? id.slice(5) : id, checker2, info, wide ? WIDE_STILLS : void 0).catch(() => "unsure");
+    let verdict = await checkPictures(wide ? id.slice(5) : id, checker2, info, wide ? WIDE_STILLS : void 0).catch(() => "unsure");
+    if (verdict === "ok" || verdict === "maybe" || HER && wide && verdict === "unsure")
+      verdict = await clothes(wide ? id.slice(5) : id, wide).then(
+        (p) => p >= NOT_DRESSED2 ? "female" : verdict,
+        () => "unsure"
+      );
     process.send({ id, verdict, men: info.men }, void 0, void 0, () => {
     });
   });
@@ -4291,11 +4497,11 @@ if (process.argv[2] === "--checker") {
   });
 }
 if (process.argv[2] === "--probe") {
-  await probe(JSON.parse(readFileSync3(process.argv[3], "utf8")), process.argv[4], Number(process.argv[5]), Number(process.argv[6]), process.env.YT_KEY.trim());
+  await probe(JSON.parse(readFileSync4(process.argv[3], "utf8")), process.argv[4], Number(process.argv[5]), Number(process.argv[6]), process.env.YT_KEY.trim());
   process.exit(0);
 }
 if (process.argv[2] === "--list") {
-  await list(JSON.parse(readFileSync3(process.argv[3], "utf8")), process.argv[4], Number(process.argv[5]), process.env.YT_KEY.trim());
+  await list(JSON.parse(readFileSync4(process.argv[3], "utf8")), process.argv[4], Number(process.argv[5]), process.env.YT_KEY.trim());
   process.exit(0);
 }
 if (process.argv[2] === "--check") {
@@ -4315,7 +4521,7 @@ var STARTERS2 = HER ? HER_START : STARTERS;
 var KEEP = 6e4;
 var DAY2 = HER ? { searches: 24, units: 2200 } : { searches: 60, units: 6800 };
 setLimits({ approved: KEEP, rejected: 5e5, held: 4e3, ...DAY2 });
-var lib = existsSync3(statePath) ? { ...empty(), ...JSON.parse(readFileSync3(statePath, "utf8")) } : empty();
+var lib = existsSync3(statePath) ? { ...empty(), ...JSON.parse(readFileSync4(statePath, "utf8")) } : empty();
 setLimits({ searches: Math.min(DAY2.searches, (lib.quota.searches ?? 0) + Number(process.env.SEARCHES ?? (HER ? 6 : 14))) });
 for (const id of lib.blockedChannels) if (lib.channels[id]) lib.channels[id] = { ...lib.channels[id], no: 0, fetchedAt: void 0 };
 var REMOVED2 = /* @__PURE__ */ new Set([...REMOVED_BY_EYE, ...lib.approved.filter(leftOut).map((s) => s.id)]);
@@ -4366,14 +4572,14 @@ var save = () => {
     men,
     hit
   }));
-  const dir = path3.join(path3.dirname(libraryPath), "list");
+  const dir = path4.join(path4.dirname(libraryPath), "list");
   const { index, files } = split(shorts, void 0, looked);
   mkdirSync(dir, { recursive: true });
-  for (const [name, part] of files) writeFileSync3(path3.join(dir, name), JSON.stringify({ shorts: part }));
+  for (const [name, part] of files) writeFileSync3(path4.join(dir, name), JSON.stringify({ shorts: part }));
   const own2 = splitByChannel(shorts, lib.channels, lib.held);
-  for (const [name, part] of own2.files) writeFileSync3(path3.join(dir, name), JSON.stringify(part));
-  writeFileSync3(path3.join(dir, "index.json"), JSON.stringify({ ...index, channels: own2.channels }));
-  for (const old2 of readdirSync(dir)) if (old2 !== "index.json" && !files.has(old2) && !own2.files.has(old2)) unlinkSync(path3.join(dir, old2));
+  for (const [name, part] of own2.files) writeFileSync3(path4.join(dir, name), JSON.stringify(part));
+  writeFileSync3(path4.join(dir, "index.json"), JSON.stringify({ ...index, channels: own2.channels }));
+  for (const old2 of readdirSync(dir)) if (old2 !== "index.json" && !files.has(old2) && !own2.files.has(old2)) unlinkSync(path4.join(dir, old2));
   writeFileSync3(libraryPath, JSON.stringify({ v: 1, updated: index.updated, shorts: shorts.slice(-3e3) }));
 };
 var checker = await checkers(Number(process.env.CHECKERS ?? 2), modelsDir);
@@ -4390,7 +4596,7 @@ if (old.peopleLabel !== 2) {
 }
 if (process.env.LONG !== "no")
   try {
-    lib = spend(lib, await findLong(path3.dirname(libraryPath), key, checker, Math.min(stopAt, Date.now() + minutes * 6e4 * 0.3)));
+    lib = spend(lib, await findLong(path4.dirname(libraryPath), key, checker, Math.min(stopAt, Date.now() + minutes * 6e4 * 0.3)));
   } catch (e) {
     console.log("Long videos: stopped,", e.message);
   }

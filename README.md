@@ -14,5 +14,7 @@ or picture is saved, and details are refreshed or dropped within 30 days, as You
   all three full-width stills pass.
 - `find-her.yml`, `robot-her.mjs`, branch `data-her`: the same for a second app, which shows women and never men.
 - `models`: the picture checkers. People: COCO-SSD (TensorFlow.js, Apache 2.0). Faces: face-api (MIT) and, for the second app, faceres from Human (MIT).
+  Clothes: the picture half of CLIP ViT-B/32 (OpenAI, MIT) with a small list of weights of its own. What already passed is looked at once more:
+  no shorts, bare chests, bikinis or bare bellies. That only ever takes more out.
 
 Nothing about anyone who uses the app is here: no likes, history or keys.

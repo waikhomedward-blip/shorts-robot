@@ -56,6 +56,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
       - name: Find and check Shorts
         env:
           YT_KEY: ${{ secrets.YT_KEY }}
