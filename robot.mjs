@@ -3640,7 +3640,7 @@ var TASTE = {
   namedChannelLift: 0.1,
   perKind: 4,
   atMost: { arabic: 2 },
-  speakArabic: ["UCwttCEi9Fq1DgTd5Anil6rQ"],
+  speakArabic: ["UCwttCEi9Fq1DgTd5Anil6rQ", "UCNKSVW2l2A-6ogoCrpP8XCQ", "UCJUCcJUeh0Cz2xyKwkw5Q1w"],
   hollowPerPage: 1,
   hollowPull: 0.3,
   jitter: 0.15,
